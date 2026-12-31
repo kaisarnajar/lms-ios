@@ -55,7 +55,7 @@ private struct GoogleButton: View {
                 Text("  or  ").textStyle(Typo.bodySmall).foregroundStyle(Scheme.onSurface)
                 HairlineDivider().frame(maxWidth: .infinity)
             }
-            SecondaryButton("Continue with Google") {
+            SecondaryButton("Continue with Google", logo: "GoogleG") {
                 guard canStart() else { return }
                 Task {
                     switch await requestGoogleIdToken() {

@@ -523,18 +523,21 @@ struct SecondaryButton: View {
     let text: String
     var enabled: Bool = true
     var icon: Icon? = nil
+    var logo: String? = nil
     let action: () -> Void
 
-    init(_ text: String, enabled: Bool = true, icon: Icon? = nil, action: @escaping () -> Void) {
+    init(_ text: String, enabled: Bool = true, icon: Icon? = nil, logo: String? = nil, action: @escaping () -> Void) {
         self.text = text
         self.enabled = enabled
         self.icon = icon
+        self.logo = logo
         self.action = action
     }
 
     var body: some View {
         Button(action: action) {
-            HStack(spacing: 8) {
+            HStack(spacing: logo == nil ? 8 : 10) {
+                if let logo { Image(logo).resizable().scaledToFit().frame(width: 20, height: 20) }
                 if let icon { icon.image.font(.system(size: 16, weight: .medium)) }
                 Text(text).textStyle(Typo.labelLarge)
             }

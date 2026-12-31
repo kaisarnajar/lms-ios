@@ -146,6 +146,7 @@ struct DesignGallery: View {
             PrimaryButton("Submitting", loading: true) {}
             PrimaryButton("Disabled", enabled: false) {}
             SecondaryButton("Attach payment screenshot (optional)") {}
+            SecondaryButton("Continue with Google", logo: "GoogleG") {}
             HStack {
                 CtaButton("Try again") {}
                 TextButton("See all", icon: .forward) {}
