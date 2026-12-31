@@ -164,26 +164,16 @@ private struct EnrollmentCard: View {
     }
 }
 
-/// A catalogue card: green band with category and level, then title, summary, teacher and fees (Android's CourseCard).
+/// A catalogue card: the course's picture, then its tags, title, summary, teacher and fees (Android's CourseCard).
 struct CourseCard: View {
     let course: Course
     let onClick: () -> Void
 
     var body: some View {
         AppCard(padding: 0, onClick: onClick) {
-            HeroBox {
-                HStack {
-                    Overline(text: course.category.trimmed.isEmpty ? "Course" : course.category, color: Brand.goldSoft)
-                    Spacer()
-                    if !course.level.trimmed.isEmpty {
-                        Text(course.level).textStyle(Typo.labelMedium).foregroundStyle(Brand.onHeroMuted)
-                    }
-                }
-                .padding(.horizontal, 16)
-                .frame(height: 70)
-            }
-            .clipped() // HeroBox's pattern runs past its bottom edge
+            CourseThumbnail(category: course.category, height: 112)
             VStack(alignment: .leading, spacing: 0) {
+                CourseTags(category: course.category, level: course.level).padding(.bottom, 8)
                 Text(course.title).textStyle(Typo.titleLarge).foregroundStyle(Scheme.onSurface).multilineTextAlignment(.leading)
                 Spacer().frame(height: 6)
                 Text(plainText(course.description))
@@ -200,13 +190,21 @@ struct CourseCard: View {
                     }
                 }
                 Spacer().frame(height: 12)
-                WeightedRow(weights: [1, 1.4]) {
-                    FeeBlock(label: "Enrollment", value: course.priceInrPaise > 0 ? rupees(course.priceInrPaise) : "Free")
-                    FeeBlock(label: "Course fee", value: courseFeeText(course))
-                }
+                CourseFees(course: course)
             }
             .padding(16)
             .frame(maxWidth: .infinity, alignment: .leading)
+        }
+    }
+}
+
+private struct CourseFees: View {
+    let course: Course
+
+    var body: some View {
+        WeightedRow(weights: [1, 1.4]) {
+            FeeBlock(label: "Enrollment", value: course.priceInrPaise > 0 ? rupees(course.priceInrPaise) : "Free")
+            FeeBlock(label: "Course fee", value: courseFeeText(course))
         }
     }
 }
@@ -224,10 +222,11 @@ private struct FeeBlock: View {
     }
 }
 
-/// A row whose children share the width by weight, bottom-aligned (Compose's Row with Modifier.weight).
+/// A row whose children share the width by weight, bottom-aligned unless told otherwise (Compose's Row with Modifier.weight).
 struct WeightedRow: Layout {
     let weights: [CGFloat]
     var spacing: CGFloat = 0
+    var alignment: VerticalAlignment = .bottom
 
     private func widths(_ total: CGFloat, _ count: Int) -> [CGFloat] {
         let sum = (0..<count).map(weight).reduce(0, +)
@@ -247,7 +246,7 @@ struct WeightedRow: Layout {
         var x = bounds.minX
         for (i, v) in subviews.enumerated() {
             let size = v.sizeThatFits(ProposedViewSize(width: ws[i], height: nil))
-            v.place(at: CGPoint(x: x, y: bounds.maxY - size.height), proposal: ProposedViewSize(width: ws[i], height: size.height))
+            v.place(at: CGPoint(x: x, y: alignment == .top ? bounds.minY : bounds.maxY - size.height), proposal: ProposedViewSize(width: ws[i], height: size.height))
             x += ws[i] + spacing
         }
     }
@@ -414,33 +413,24 @@ private struct CourseDetailContent: View {
                         if !detail.enrollmentOpen && detail.enrollment == nil {
                             Banner(enrollmentClosedMessage(course.status), tone: .warning)
                         }
+                        CourseThumbnail(category: course.category, height: 150)
+                            .clipShape(RoundedRectangle(cornerRadius: Radius.card, style: .continuous))
                         AppCard {
-                            InfoRow(icon: .calendar, label: "Starts", value: course.startDate.trimmed.isEmpty ? "To be announced" : formatCalendarDate(course.startDate))
-                            InfoRow(icon: .schedule, label: "Duration", value: course.duration.trimmed.isEmpty ? "—" : course.duration)
-                            InfoRow(icon: .signal, label: "Level", value: course.level.trimmed.isEmpty ? "All levels" : course.level)
-                            InfoRow(icon: .payments, label: "Enrollment fee", value: course.priceInrPaise > 0 ? rupees(course.priceInrPaise) : "Free")
-                            InfoRow(icon: .payments, label: "Course fee", value: courseFeeText(course), last: true)
-                            Spacer().frame(height: 8)
-                            Text(feesNote).textStyle(Typo.bodySmall).foregroundStyle(Scheme.onSurfaceVariant)
+                            Text("Key facts").textStyle(Typo.titleLarge).foregroundStyle(Scheme.onSurface).padding(.bottom, 8)
+                            FactRows(facts: courseKeyFacts(course))
                         }
-                        if let t = course.teacher {
-                            AppCard(onClick: { nav.push(.teacher(id: t.id)) }) {
-                                Overline(text: "Your teacher")
-                                Spacer().frame(height: 10)
-                                HStack(spacing: 14) {
-                                    Avatar(name: t.name, image: t.imageUrl, size: 52)
-                                    VStack(alignment: .leading, spacing: 0) {
-                                        Text(t.name).textStyle(Typo.titleLarge).foregroundStyle(Scheme.onSurface)
-                                        Text(t.specialization).textStyle(Typo.bodySmall).foregroundStyle(Brand.gold)
-                                    }
-                                }
-                            }
-                        }
-                        VStack(alignment: .leading, spacing: 8) {
-                            Text("About this course").textStyle(Typo.titleLarge).foregroundStyle(Scheme.onSurface)
+                        AppCard {
+                            Text("About this course").textStyle(Typo.titleLarge).foregroundStyle(Scheme.onSurface).padding(.bottom, 8)
                             let about = plainText(course.description)
                             Text(about.isEmpty ? "Details will be shared by the academy." : about)
-                                .textStyle(Typo.bodyLarge).foregroundStyle(Scheme.onSurface)
+                                .textStyle(Typo.bodyLarge).foregroundStyle(Scheme.onSurfaceVariant)
+                        }
+                        if let t = course.teacher { teacherCard(t) }
+                        AppCard {
+                            Overline(text: "Course enrollment").padding(.bottom, 4)
+                            Text("Fees and enrollment").textStyle(Typo.titleLarge).foregroundStyle(Scheme.onSurface).padding(.bottom, 14)
+                            CourseFees(course: course).padding(.bottom, 12)
+                            Text(feesNote).textStyle(Typo.bodySmall).foregroundStyle(Scheme.onSurfaceVariant)
                         }
                     }
                     .padding(Spacing.screen)
@@ -449,6 +439,21 @@ private struct CourseDetailContent: View {
             .ignoresSafeArea(edges: .top)
             .safeAreaInset(edge: .bottom, spacing: 0) {
                 CourseActionBar(detail: detail, gate: enrollGate(signedIn: model.signedIn, profile: model.profile), busy: model.busy, actions: actions(course))
+            }
+        }
+    }
+
+    private func teacherCard(_ teacher: Teacher) -> some View {
+        AppCard(onClick: { nav.push(.teacher(id: teacher.id)) }) {
+            Text("Your teacher").textStyle(Typo.titleLarge).foregroundStyle(Scheme.onSurface).padding(.bottom, 12)
+            HStack(spacing: 14) {
+                Avatar(name: teacher.name, image: teacher.imageUrl, size: 56, ring: true)
+                VStack(alignment: .leading, spacing: 0) {
+                    Overline(text: "Instructor")
+                    Text(teacher.name).textStyle(Typo.titleMedium).foregroundStyle(Scheme.onSurface)
+                    Text(teacher.specialization).textStyle(Typo.bodySmall).foregroundStyle(Brand.gold)
+                }
+                .multilineTextAlignment(.leading)
             }
         }
     }
@@ -464,7 +469,7 @@ private struct CourseDetailContent: View {
                     Text(course.title).textStyle(Typo.headlineMedium).foregroundStyle(Brand.onHero)
                     Spacer().frame(height: 12)
                     HStack(spacing: 8) {
-                        if !course.level.trimmed.isEmpty { StatusChip(course.level, tone: .success) }
+                        if !course.level.trimmed.isEmpty { StatusChip(course.level, tone: levelTone(course.level)) }
                         if let enrollment = detail.enrollment {
                             let (label, tone) = statusLabel(enrollment.status)
                             StatusChip(label, tone: tone)
@@ -488,23 +493,6 @@ private struct CourseDetailContent: View {
             completeProfile: { nav.push(.editProfile) },
             verifyEmail: { model.resendVerification() }
         )
-    }
-}
-
-private struct InfoRow: View {
-    let icon: Icon
-    let label: String
-    let value: String
-    var last = false
-
-    var body: some View {
-        HStack(spacing: 12) {
-            icon.image.font(.system(size: 17)).foregroundStyle(Brand.gold).frame(width: 20, height: 20)
-            Text(label).textStyle(Typo.bodyMedium).foregroundStyle(Scheme.onSurfaceVariant).frame(maxWidth: .infinity, alignment: .leading)
-            Text(value).textStyle(Typo.titleSmall).foregroundStyle(Scheme.onSurface).multilineTextAlignment(.trailing)
-        }
-        .padding(.vertical, 8)
-        if !last { Rectangle().fill(Brand.outlineSoft).frame(height: 1) }
     }
 }
 

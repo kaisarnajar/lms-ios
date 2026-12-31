@@ -355,24 +355,16 @@ private struct AnnouncementCard: View {
     }
 }
 
-/// A featured course on Home: the green band with category and level, then title, teacher and fee.
+/// A course on Home: its picture, then its tags, title, teacher and fee.
 struct HomeCourseTile: View {
     let course: Course
     let onClick: () -> Void
 
     var body: some View {
         AppCard(padding: 0, onClick: onClick) {
-            HeroBox {
-                VStack(alignment: .leading, spacing: 0) {
-                    Overline(text: course.category.trimmed.isEmpty ? "Course" : course.category, color: Brand.goldSoft)
-                    Spacer().frame(height: 4)
-                    Text(course.level).textStyle(Typo.labelMedium).foregroundStyle(Brand.onHeroMuted)
-                }
-                .padding(14)
-                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-            }
-            .frame(height: 86)
+            CourseThumbnail(category: course.category, height: 96)
             VStack(alignment: .leading, spacing: 0) {
+                CourseTags(category: course.category, level: course.level).padding(.bottom, 8)
                 Text(course.title)
                     .textStyle(Typo.titleMedium).foregroundStyle(Scheme.onSurface)
                     .lineLimit(2).multilineTextAlignment(.leading)
