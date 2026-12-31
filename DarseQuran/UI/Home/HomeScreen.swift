@@ -12,7 +12,6 @@ struct HomeScreen: View {
 
 private struct HomeContent: View {
     let model: HomeModel
-    @Environment(AppContainer.self) private var app
     @Environment(Navigator.self) private var nav
 
     var body: some View {
@@ -38,7 +37,6 @@ private struct HomeContent: View {
             .refreshable { await model.refresh() }
         }
         .background(Scheme.background)
-        .overlay(alignment: .bottomTrailing) { WhatsAppButton(contact: app.config?.brand.contact).padding(16) }
         .reloadOnReturn { model.reload() }
     }
 
@@ -86,7 +84,7 @@ private struct HomeContent: View {
 
         if !content.announcements.isEmpty {
             heading("Academy Announcements", kicker: "Stay informed") { nav.push(.announcements) }
-            Strip(content.announcements) { a in AnnouncementCard(item: a) { nav.push(.announcement(id: a.id)) } }
+            Strip(content.announcements) { a in AnnouncementCard(item: a) { nav.push(.announcement(id: a.id)) }.frame(width: 290) }
         }
 
         if !content.blogPosts.isEmpty {
@@ -99,7 +97,7 @@ private struct HomeContent: View {
 
         if !content.libraryItems.isEmpty {
             heading("Study Materials", kicker: "Digital library") { nav.push(.library) }
-            Strip(content.libraryItems) { item in LibraryCard(item: item) { nav.push(.libraryItem(id: item.id)) } }
+            Strip(content.libraryItems) { item in LibraryCard(item: item) { nav.push(.libraryItem(id: item.id)) }.frame(width: 270) }
         }
 
         if !content.books.isEmpty {
@@ -332,29 +330,6 @@ private struct MyCourseCard: View {
 
 // MARK: - the academy's content
 
-private struct AnnouncementCard: View {
-    let item: SiteAnnouncement
-    let onClick: () -> Void
-
-    var body: some View {
-        AppCard(padding: 0, onClick: onClick) {
-            if let image = item.images.first {
-                RemoteImage(path: image.imagePath).frame(maxWidth: .infinity).frame(height: 120)
-            }
-            VStack(alignment: .leading, spacing: 0) {
-                Overline(text: item.eventDate.map { formatDate($0) } ?? relativeTime(item.createdAt))
-                Spacer().frame(height: 4)
-                Text(item.title).textStyle(Typo.titleMedium).foregroundStyle(Scheme.onSurface).lineLimit(2)
-                Spacer().frame(height: 4)
-                Text(plainText(item.body)).textStyle(Typo.bodySmall).foregroundStyle(Scheme.onSurfaceVariant).lineLimit(2)
-            }
-            .multilineTextAlignment(.leading)
-            .padding(14)
-        }
-        .frame(width: 280)
-    }
-}
-
 /// A course on Home: its picture, then its tags, title, teacher and fee.
 struct HomeCourseTile: View {
     let course: Course
@@ -386,49 +361,6 @@ struct HomeCourseTile: View {
     }
 }
 
-/// A blog post in a list: picture, title, excerpt, author and date (Android's BlogRow).
-struct BlogPostRow: View {
-    let post: BlogPost
-    let onClick: () -> Void
-
-    var body: some View {
-        AppCard(padding: 12, onClick: onClick) {
-            HStack(alignment: .top, spacing: 0) {
-                RemoteImage(path: post.images.first?.imagePath)
-                    .frame(width: 76, height: 76)
-                    .clipShape(RoundedRectangle(cornerRadius: Radius.input, style: .continuous))
-                Spacer().frame(width: 12)
-                VStack(alignment: .leading, spacing: 0) {
-                    Text(post.title).textStyle(Typo.titleMedium).foregroundStyle(Scheme.onSurface).lineLimit(2)
-                    Spacer().frame(height: 4)
-                    Text(plainText(post.excerpt ?? post.body)).textStyle(Typo.bodySmall).foregroundStyle(Scheme.onSurfaceVariant).lineLimit(2)
-                    Spacer().frame(height: 4)
-                    Text([post.createdBy?.name, formatDate(post.createdAt)].compactMap { $0 }.joined(separator: " · "))
-                        .textStyle(Typo.labelSmall).foregroundStyle(Brand.gold)
-                }
-                .multilineTextAlignment(.leading)
-                .frame(maxWidth: .infinity, alignment: .leading)
-            }
-        }
-    }
-}
-
-/// A fatwa in a list: category, title and the start of the answer (Android's FatwaRow).
-struct FatwaSummaryRow: View {
-    let fatwa: Fatwa
-    let onClick: () -> Void
-
-    var body: some View {
-        AppCard(onClick: onClick) {
-            Overline(text: fatwa.category)
-            Spacer().frame(height: 4)
-            Text(fatwa.title).textStyle(Typo.titleMedium).foregroundStyle(Scheme.onSurface).lineLimit(2).multilineTextAlignment(.leading)
-            Spacer().frame(height: 4)
-            Text(plainText(fatwa.answer)).textStyle(Typo.bodySmall).foregroundStyle(Scheme.onSurfaceVariant).lineLimit(2).multilineTextAlignment(.leading)
-        }
-    }
-}
-
 /// A book: cover, title, author and price (Android's BookTile; the bookstore's grid uses it at full width).
 struct HomeBookTile: View {
     let book: Book
@@ -453,37 +385,5 @@ struct HomeBookTile: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-    }
-}
-
-private struct LibraryCard: View {
-    let item: LibraryItem
-    let onClick: () -> Void
-
-    var body: some View {
-        AppCard(padding: 0, onClick: onClick) {
-            if let path = item.imagePath {
-                Color.clear
-                    .aspectRatio(16.0 / 9.0, contentMode: .fit)
-                    .overlay { RemoteImage(path: path, contentDescription: item.title) }
-                    .clipped()
-            }
-            VStack(alignment: .leading, spacing: 0) {
-                if !item.topic.trimmed.isEmpty { Overline(text: item.topic) }
-                Spacer().frame(height: 4)
-                Text(item.title).textStyle(Typo.titleMedium).foregroundStyle(Scheme.onSurface).lineLimit(2)
-                if !item.author.trimmed.isEmpty {
-                    Text("by \(item.author)").textStyle(Typo.bodySmall).foregroundStyle(Scheme.onSurfaceVariant).lineLimit(1)
-                }
-                let facts = [item.level, item.language].filter { !$0.trimmed.isEmpty }
-                if !facts.isEmpty {
-                    Spacer().frame(height: 6)
-                    Text(facts.joined(separator: " · ")).textStyle(Typo.labelSmall).foregroundStyle(Brand.gold)
-                }
-            }
-            .multilineTextAlignment(.leading)
-            .padding(14)
-        }
-        .frame(width: 260)
     }
 }
