@@ -1,7 +1,6 @@
 import SwiftUI
 
 // The website's homepage sections that introduce the academy (FeatureCards, HomeAbout, ExperienceBanner, LearnAccordion).
-// Visitors see them; Home leaves them out for a signed-in student.
 
 private struct Feature {
     let title: String

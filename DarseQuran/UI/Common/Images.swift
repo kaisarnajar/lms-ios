@@ -102,7 +102,6 @@ struct LogoPlaceholder: View {
 }
 
 /// Initials avatar or photo (Android's Avatar); [ring] adds the website's gold ring, for who a card or page is about.
-/// The website's default male/female icons count as "no photo".
 struct Avatar: View {
     let name: String?
     let image: String?

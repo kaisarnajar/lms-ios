@@ -1,7 +1,8 @@
 import SwiftUI
 
+// Icons from flaticon.com by Freepik, Magnific and HussainDev-Icon.
+
 /// The website's course pictures: the first kind whose word is found in the category decides, so this order matters.
-/// Icons from flaticon.com by Freepik, Magnific and HussainDev-Icon.
 enum CourseKind: CaseIterable {
     case tajweed, seerah, arabic, hifz, quran, fiqh, tafsir, aqeedah, hadith, duas, islamic, other
 
