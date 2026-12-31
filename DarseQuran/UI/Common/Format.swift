@@ -153,7 +153,7 @@ func announcementCategory(_ value: String) -> String {
     }
 }
 
-/// "1 comment", "3 comments".
+/// "1 student", "3 students".
 func countOf(_ n: Int, _ singular: String, _ plural: String? = nil) -> String {
     "\(n) \(n == 1 ? singular : (plural ?? singular + "s"))"
 }

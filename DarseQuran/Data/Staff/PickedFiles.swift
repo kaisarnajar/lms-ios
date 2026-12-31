@@ -33,7 +33,7 @@ struct UploadLimit: Sendable, Equatable {
     private static let mb: Int64 = 1024 * 1024
     private static let images: Set<String> = ["image/jpeg", "image/png", "image/webp", "image/gif"]
 
-    /// Blog and announcement images.
+    /// Announcement images.
     static let image = UploadLimit(maxBytes: 5 * mb, mimeTypes: images, typesLabel: "JPEG, PNG, WebP or GIF")
     /// Book and library covers.
     static let cover = UploadLimit(maxBytes: 2 * mb, mimeTypes: images, typesLabel: "JPEG, PNG, WebP or GIF")

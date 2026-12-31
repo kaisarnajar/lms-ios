@@ -1,8 +1,8 @@
 import Foundation
 
 /*
- * Website content: site announcements, blogs and their approvals, fatwa, the digital library, verse & hadith of the
- * day, and the teacher portal's blog posts and fatwa answers. Ported from Android's data/staff/content/ContentApi.kt.
+ * Website content: site announcements, fatwa, the digital library, verse & hadith of the
+ * day, and the teacher portal's fatwa answers. Ported from Android's data/staff/content/ContentApi.kt.
  *
  * Renamed where the student app already has the name: FatwaResponse → FatwaAdminResponse,
  * InspirationResponse → InspirationAdminResponse.
@@ -60,56 +60,6 @@ struct SiteAnnouncementAdminResponse: Model {
     @Default<Zero> var featuredCount: Int = 0
     @Default<Four> var featuredMax: Int = 4
     @Default<Five> var maxImages: Int = 5
-}
-
-// MARK: - blogs
-
-struct BlogRow: Model, Identifiable {
-    var id: String
-    @Default<Empty.Text> var title: String = ""
-    var excerpt: String? = nil
-    @Default<Empty.Text> var approvalStatus: String = ""
-    @Default<False> var published: Bool = false
-    @Default<Empty.Text> var statusLabel: String = ""
-    @Default<False> var featuredOnHomepage: Bool = false
-    @Default<Zero> var imageCount: Int = 0
-    var thumbnail: String? = nil
-    var authorName: String? = nil
-    var authorEmail: String? = nil
-    var createdAt: String? = nil
-    var updatedAt: String? = nil
-    var publicPath: String? = nil
-    @Default<False> var canEdit: Bool = false
-    @Default<False> var canDelete: Bool = false
-}
-
-struct BlogDetail: Model, Identifiable {
-    var id: String
-    @Default<Empty.Text> var title: String = ""
-    var excerpt: String? = nil
-    @Default<Empty.Text> var body: String = ""
-    @Default<Empty.Text> var approvalStatus: String = ""
-    @Default<False> var published: Bool = false
-    @Default<Empty.Text> var statusLabel: String = ""
-    @Default<False> var featuredOnHomepage: Bool = false
-    @Default<Empty.List<ContentImage>> var images: [ContentImage] = []
-    var authorName: String? = nil
-    var authorEmail: String? = nil
-    var createdAt: String? = nil
-    var updatedAt: String? = nil
-    var publicPath: String? = nil
-    /// Admin: a teacher's submission, whose text and images cannot be changed.
-    @Default<False> var contentReadOnly: Bool = false
-    /// Teacher: false once the post is approved.
-    @Default<True> var canEdit: Bool = true
-    @Default<True> var canDelete: Bool = true
-}
-
-struct BlogResponse: Model {
-    var post: BlogDetail
-    @Default<Zero> var featuredCount: Int = 0
-    @Default<Four> var featuredMax: Int = 4
-    @Default<Ten> var maxImages: Int = 10
 }
 
 // MARK: - fatwa
@@ -229,20 +179,6 @@ struct ContentAPI: StaffService {
     func deleteAnnouncement(_ id: String) async throws -> ActionResponse { try await client.delete("admin/announcements/\(id.pathEncoded)") }
     func toggleAnnouncementHomepage(_ id: String) async throws -> ActionResponse { try await client.post("admin/announcements/\(id.pathEncoded)/homepage") }
 
-    // Blogs (admin)
-    func blogs(page: Int, q: String?) async throws -> Paged<BlogRow> { try await client.get("admin/blogs", query: ["page": "\(page)", "q": q]) }
-    func blogLimits() async throws -> ContentLimits { try await client.get("admin/blogs", query: ["pageSize": "1"]) }
-    func blog(_ id: String) async throws -> BlogResponse { try await client.get("admin/blogs/\(id.pathEncoded)") }
-    func createBlog(_ form: FormBody) async throws -> ActionResponse { try await client.form("POST", "admin/blogs", form) }
-    func updateBlog(_ id: String, _ form: FormBody) async throws -> ActionResponse { try await client.form("PATCH", "admin/blogs/\(id.pathEncoded)", form) }
-    func deleteBlog(_ id: String) async throws -> ActionResponse { try await client.delete("admin/blogs/\(id.pathEncoded)") }
-
-    // Blog approvals
-    func blogApprovals(page: Int, q: String?) async throws -> Paged<BlogRow> { try await client.get("admin/blog-approvals", query: ["page": "\(page)", "q": q]) }
-    func blogApproval(_ id: String) async throws -> BlogResponse { try await client.get("admin/blog-approvals/\(id.pathEncoded)") }
-    func approveBlog(_ id: String) async throws -> ActionResponse { try await client.post("admin/blog-approvals/\(id.pathEncoded)/approve") }
-    func rejectBlog(_ id: String) async throws -> ActionResponse { try await client.post("admin/blog-approvals/\(id.pathEncoded)/reject") }
-
     // Fatwa (admin)
     func fatwas(page: Int, q: String?, filter: String?) async throws -> Paged<FatwaRow> {
         try await client.get("admin/fatwa", query: ["page": "\(page)", "q": q, "filter": filter])
@@ -268,13 +204,6 @@ struct ContentAPI: StaffService {
     func deleteInspiration(_ id: String) async throws -> ActionResponse { try await client.delete("admin/daily-inspiration/\(id.pathEncoded)") }
 
     // Teacher portal
-    func teacherBlogs(page: Int) async throws -> Paged<BlogRow> { try await client.get("teacher/blogs", query: ["page": "\(page)"]) }
-    func teacherBlogLimits() async throws -> ContentLimits { try await client.get("teacher/blogs", query: ["pageSize": "1"]) }
-    func teacherBlog(_ id: String) async throws -> BlogResponse { try await client.get("teacher/blogs/\(id.pathEncoded)") }
-    func createTeacherBlog(_ form: FormBody) async throws -> ActionResponse { try await client.form("POST", "teacher/blogs", form) }
-    func updateTeacherBlog(_ id: String, _ form: FormBody) async throws -> ActionResponse { try await client.form("PATCH", "teacher/blogs/\(id.pathEncoded)", form) }
-    func deleteTeacherBlog(_ id: String) async throws -> ActionResponse { try await client.delete("teacher/blogs/\(id.pathEncoded)") }
-
     func teacherFatwas(page: Int, q: String?, filter: String?) async throws -> Paged<FatwaRow> {
         try await client.get("teacher/fatwa", query: ["page": "\(page)", "q": q, "filter": filter])
     }

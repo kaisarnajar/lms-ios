@@ -1,8 +1,8 @@
 import SwiftUI
 
 /*
- * Content management: site announcements, blogs and blog approvals, fatwa Q&A, the digital library and the verse &
- * hadith of the day (/api/v1/admin/...), and the teacher's own blog posts and fatwa answers (/api/v1/teacher/...).
+ * Content management: site announcements, fatwa Q&A, the digital library and the verse &
+ * hadith of the day (/api/v1/admin/...), and the teacher's fatwa answers (/api/v1/teacher/...).
  * Writes run the website's server actions, so their bodies are the website forms' fields. Ported from Android's
  * ui/manage/content/ContentTones.kt.
  */

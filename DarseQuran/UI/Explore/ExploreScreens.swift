@@ -72,125 +72,23 @@ struct BlogListScreen: View {
     }
 }
 
-/// A blog post with its likes and comments (Android's BlogPostViewModel + PostState).
-@MainActor
-@Observable
-final class BlogPostModel {
-    private(set) var post: Load<BlogPost> = .loading
-    private(set) var comments: [Comment] = []
-    private(set) var busy = false
-    private(set) var error: String?
-
-    @ObservationIgnored private let repo: AcademyRepository
-    @ObservationIgnored private let id: String
-    @ObservationIgnored private var liking = false
-    @ObservationIgnored private var loadedFor: String?
-
-    init(repo: AcademyRepository, auth: AuthRepository, id: String) {
-        self.repo = repo
-        self.id = id
-        loadedFor = auth.sessionStore.current?.user.id
-        load()
-        // "Liked by me" and comment rights depend on who is signed in: reload when that changes.
-        auth.sessionStore.observe(owner: self) { [weak self] value in
-            Task { @MainActor in self?.sessionChanged(value?.user.id) }
-        }
-    }
-
-    private func sessionChanged(_ userId: String?) {
-        guard userId != loadedFor else { return }
-        loadedFor = userId
-        load()
-    }
-
-    func load() {
-        let repo = self.repo, id = self.id
-        Task {
-            let r = await repo.blogPost(id)
-            if r.error?.cancelled == true { return }
-            post = r.toLoad()
-            if let value = r.value { comments = value.comments }
-        }
-    }
-
-    /// A toggle: a second tap while the first is on its way would undo it, so it is ignored.
-    func like() {
-        if liking { return }
-        guard let current = post.value else { return }
-        liking = true
-        let repo = self.repo, id = self.id
-        Task {
-            defer { liking = false }
-            switch await repo.toggleLike(id) {
-            case .success(let r):
-                var updated = current
-                updated.likedByMe = r.liked
-                updated.likeCount = r.likeCount
-                post = .ready(updated)
-            case .failure(let e):
-                error = e.message
-            }
-        }
-    }
-
-    /// A second tap before the first comment is posted is ignored: it would post it twice.
-    func comment(_ text: String, onDone: @escaping () -> Void) {
-        if busy { return }
-        busy = true
-        error = nil
-        let repo = self.repo, id = self.id
-        Task {
-            switch await repo.addComment(id, content: text) {
-            case .success(let c):
-                busy = false
-                comments = [c] + comments
-                onDone()
-            case .failure(let e):
-                busy = false
-                error = e.message
-            }
-        }
-    }
-
-    func delete(_ commentId: String) {
-        let repo = self.repo
-        Task {
-            if await repo.deleteComment(commentId).isOk { comments.removeAll { $0.id == commentId } }
-        }
-    }
-
-    func loadMore() {
-        let repo = self.repo, id = self.id
-        let skip = comments.count
-        Task {
-            if let more = await repo.blogComments(id, skip: skip).value {
-                let known = Set(comments.map(\.id))
-                comments += more.filter { !known.contains($0.id) }
-            }
-        }
-    }
-}
-
 struct BlogPostScreen: View {
     let id: String
 
     var body: some View {
         DetailScaffold("") {
-            WithModel({ BlogPostModel(repo: $0.repo, auth: $0.auth, id: id) }) { model in
-                BlogPostContent(model: model)
+            WithModel({ c in let repo = c.repo, id = id; return Loader<BlogPost> { await repo.blogPost(id) } }) { loader in
+                BlogPostContent(loader: loader)
             }
         }
     }
 }
 
 private struct BlogPostContent: View {
-    let model: BlogPostModel
-    @Environment(AppContainer.self) private var container
-    @Environment(Navigator.self) private var nav
-    @State private var draft = ""
+    let loader: Loader<BlogPost>
 
     var body: some View {
-        LoadContent(state: model.post, onRetry: { model.load() }) { post in
+        LoadContent(state: loader.state, onRetry: { loader.load() }) { post in
             ScrollView {
                 LazyVStack(alignment: .leading, spacing: 0) {
                     header(post)
@@ -208,15 +106,9 @@ private struct BlogPostContent: View {
                         .padding(.horizontal, 20).padding(.vertical, 8)
                     }
                     article(post)
-                    commentsHeader
-                    ForEach(model.comments) { c in commentRow(c) }
-                    if model.comments.count < post.commentCount {
-                        TextButton("Load more comments") { model.loadMore() }.padding(.horizontal, 12)
-                    }
                 }
                 .padding(.bottom, 32)
             }
-            .scrollDismissesKeyboard(.interactively)
         }
     }
 
@@ -239,97 +131,8 @@ private struct BlogPostContent: View {
                 Spacer().frame(height: 12)
             }
             HtmlText(html: post.body, serif: true)
-            Spacer().frame(height: 16)
-            HStack(spacing: 0) {
-                IconButton(
-                    post.likedByMe ? .heartFilled : .heart, label: "Like",
-                    tint: post.likedByMe ? Brand.danger : Scheme.onSurfaceVariant
-                ) {
-                    if container.session == nil { nav.push(.signIn) } else { model.like() }
-                }
-                Text("\(post.likeCount)").textStyle(Typo.labelLarge).foregroundStyle(Scheme.onSurface)
-                Spacer().frame(width: 16)
-                Text(countOf(max(post.commentCount, model.comments.count), "comment"))
-                    .textStyle(Typo.labelLarge).foregroundStyle(Scheme.onSurfaceVariant)
-            }
         }
         .padding(20)
-    }
-
-    private var commentsHeader: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            Text("Comments").textStyle(Typo.titleLarge).foregroundStyle(Scheme.onSurface)
-            Spacer().frame(height: 10)
-            if let error = model.error {
-                Banner(error, tone: .danger)
-                Spacer().frame(height: 8)
-            }
-            if container.session == nil {
-                SecondaryButton("Sign in to comment") { nav.push(.signIn) }
-            } else {
-                CommentField(text: $draft, canPost: !draft.trimmed.isEmpty && !model.busy) {
-                    model.comment(draft.trimmed) { draft = "" }
-                }
-            }
-            Spacer().frame(height: 8)
-        }
-        .padding(.horizontal, 20)
-    }
-
-    private func commentRow(_ c: Comment) -> some View {
-        HStack(alignment: .top, spacing: 0) {
-            Avatar(name: c.user?.name, image: c.user?.image, size: 36)
-            Spacer().frame(width: 12)
-            VStack(alignment: .leading, spacing: 0) {
-                HStack(alignment: .firstTextBaseline, spacing: 8) {
-                    Text(c.user?.name ?? "Student").textStyle(Typo.titleSmall).foregroundStyle(Scheme.onSurface)
-                    Text(relativeTime(c.createdAt)).textStyle(Typo.labelSmall).foregroundStyle(Scheme.onSurfaceVariant)
-                }
-                Text(c.content).textStyle(Typo.bodyMedium).foregroundStyle(Scheme.onSurface)
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            if let mine = c.user?.id, mine == container.session?.user.id {
-                IconButton(.delete, label: "Delete comment", tint: Scheme.onSurfaceVariant) { model.delete(c.id) }
-                    .padding(.top, -6)
-            }
-        }
-        .padding(.horizontal, 20).padding(.vertical, 8)
-    }
-}
-
-/// Material's OutlinedTextField with a placeholder and a Send button at its end (the blog's comment box).
-private struct CommentField: View {
-    @Binding var text: String
-    let canPost: Bool
-    let onPost: () -> Void
-    @FocusState private var focused: Bool
-    @State private var shown: String? = nil
-
-    var body: some View {
-        let shape = RoundedRectangle(cornerRadius: Radius.xs)
-        HStack(spacing: 0) {
-            ZStack(alignment: .leading) {
-                if text.isEmpty {
-                    Text("Write a comment").textStyle(Typo.bodyLarge).foregroundStyle(Scheme.onSurfaceVariant).allowsHitTesting(false)
-                }
-                TextField("", text: Binding(get: { text }, set: { text = $0.jsPrefix(2000) }).shown($shown), axis: .vertical)
-                    .correctsRefusedEdits(text: text, shown: $shown)
-                    .lineLimit(1...5)
-                    .textStyle(Typo.bodyLarge)
-                    .foregroundStyle(Scheme.onSurface)
-                    .tint(Scheme.primary)
-                    .focused($focused)
-                    .accessibilityLabel("Write a comment")
-            }
-            .padding(.leading, 16).padding(.vertical, 14)
-            IconButton(.send, label: "Post", tint: canPost ? Scheme.onSurfaceVariant : Scheme.onSurface.opacity(0.38), action: onPost)
-                .disabled(!canPost)
-                .padding(.trailing, 4)
-        }
-        .frame(minHeight: 56)
-        .overlay(shape.strokeBorder(focused ? Scheme.primary : Scheme.outline, lineWidth: focused ? 2 : 1))
-        .contentShape(shape)
-        .onTapGesture { focused = true }
     }
 }
 

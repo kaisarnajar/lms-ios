@@ -26,8 +26,6 @@ enum ManageRoute: Hashable, Sendable {
     case teacherStudent(courseId: String, enrollmentId: String)
     /// ManageFatwaListScreen(audience: .teacher). open → .teacherFatwaDetail
     case teacherFatwa
-    /// TeacherBlogsListScreen. edit → .teacherBlogForm(id), new → .teacherBlogForm()
-    case teacherBlogs
 
     // MARK: bookstore (BookstoreGraph.kt)
     /// BooksListScreen. open → .bookAdmin, add → .bookNew, orders → .bookOrdersAdmin
@@ -110,16 +108,6 @@ enum ManageRoute: Hashable, Sendable {
     case announcementsAdmin
     /// SiteAnnouncementFormScreen; nil id is a new announcement.
     case siteAnnouncementForm(id: String? = nil)
-    /// BlogsListScreen. open → .blogForm(id), new → .blogForm()
-    case blogsAdmin
-    /// BlogEditorScreen(mode: .admin).
-    case blogForm(id: String? = nil)
-    /// BlogApprovalsListScreen. open → .blogApproval, edit → .blogForm(id)
-    case blogApprovals
-    /// BlogApprovalDetailScreen. edit → .blogForm(id)
-    case blogApproval(id: String)
-    /// BlogEditorScreen(mode: .teacher).
-    case teacherBlogForm(id: String? = nil)
     /// ManageFatwaListScreen(audience: .admin). open → .fatwaAdminDetail
     case fatwaAdmin
     /// FatwaAnswerScreen(audience: .admin).
@@ -195,8 +183,6 @@ let adminHrefRoutes: [String: ManageRoute] = [
     "/admin/audit-log": .auditLog,
     "/admin/courses": .coursesAdmin,
     "/admin/announcements": .announcementsAdmin,
-    "/admin/blogs": .blogsAdmin,
-    "/admin/blog-approvals": .blogApprovals,
     "/admin/fatwa": .fatwaAdmin,
     "/admin/library": .libraryAdmin,
     "/admin/daily-inspiration": .inspirationAdmin,
@@ -220,7 +206,6 @@ private let adminRecordPages: [String: @Sendable (String) -> ManageRoute] = [
     "certificates": { .certificateAdmin(enrollmentId: $0) },
     "contact-inquiries": { .inquiryAdmin(id: $0) },
     "review-approvals": { .reviewAdmin(id: $0) },
-    "blog-approvals": { .blogApproval(id: $0) },
     "fatwa": { .fatwaAdminDetail(id: $0) },
     "library": { .libraryAdminDetail(id: $0) },
     "daily-inspiration": { .inspirationDetail(id: $0) },
@@ -274,7 +259,6 @@ struct ManageDestination: View {
         case .teacherStudents(let courseId): TeacherStudentsScreen(courseId: courseId)
         case .teacherStudent(let courseId, let enrollmentId): TeacherStudentScreen(courseId: courseId, enrollmentId: enrollmentId)
         case .teacherFatwa: ManageFatwaListScreen(audience: .teacher)
-        case .teacherBlogs: TeacherBlogsListScreen()
         // bookstore
         case .booksAdmin: BooksListScreen()
         case .bookAdmin(let id): BookDetailScreen(id: id)
@@ -319,11 +303,6 @@ struct ManageDestination: View {
         // content
         case .announcementsAdmin: AnnouncementsListScreen()
         case .siteAnnouncementForm(let id): SiteAnnouncementFormScreen(id: id)
-        case .blogsAdmin: BlogsListScreen()
-        case .blogForm(let id): BlogEditorScreen(mode: .admin, id: id)
-        case .blogApprovals: BlogApprovalsListScreen()
-        case .blogApproval(let id): BlogApprovalDetailScreen(id: id)
-        case .teacherBlogForm(let id): BlogEditorScreen(mode: .teacher, id: id)
         case .fatwaAdmin: ManageFatwaListScreen(audience: .admin)
         case .fatwaAdminDetail(let id): FatwaAnswerScreen(audience: .admin, id: id)
         case .teacherFatwaDetail(let id): FatwaAnswerScreen(audience: .teacher, id: id)

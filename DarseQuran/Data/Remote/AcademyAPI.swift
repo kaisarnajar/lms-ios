@@ -29,10 +29,6 @@ struct AcademyAPI: Sendable {
     func teacher(_ id: String) async throws -> TeacherDetailResponse { try await client.get("teachers/\(id.pathEncoded)") }
     func blog(page: Int, search: String?) async throws -> Paged<BlogPost> { try await client.get("blog", query: ["page": "\(page)", "search": search]) }
     func blogPost(_ id: String) async throws -> BlogPostResponse { try await client.get("blog/\(id.pathEncoded)") }
-    func blogComments(_ id: String, skip: Int) async throws -> CommentsPage { try await client.get("blog/\(id.pathEncoded)/comments", query: ["skip": "\(skip)"]) }
-    func addComment(_ id: String, _ body: ContentRequest) async throws -> CommentResponse { try await client.post("blog/\(id.pathEncoded)/comments", body) }
-    func toggleLike(_ id: String) async throws -> LikeResponse { try await client.post("blog/\(id.pathEncoded)/like") }
-    func deleteComment(_ id: String) async throws -> OkResponse { try await client.delete("blog/comments/\(id.pathEncoded)") }
     func fatwas(page: Int, search: String?, category: String?) async throws -> Paged<Fatwa> {
         try await client.get("fatwa", query: ["page": "\(page)", "search": search, "category": category])
     }

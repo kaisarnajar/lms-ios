@@ -224,20 +224,7 @@ struct BlogPost: Model, Identifiable {
     @Default<Empty.Text> var createdAt: String = ""
     @Default<Empty.List<ImageRef>> var images: [ImageRef] = []
     var createdBy: Author? = nil
-    @Default<Zero> var likeCount: Int = 0
-    @Default<Zero> var commentCount: Int = 0
-    @Default<False> var likedByMe: Bool = false
-    @Default<Empty.List<Comment>> var comments: [Comment] = []
 }
-
-struct Comment: Model, Identifiable {
-    var id: String
-    var content: String
-    @Default<Empty.Text> var createdAt: String = ""
-    var user: CommentUser? = nil
-}
-
-struct CommentUser: Model { var id: String? = nil; var name: String? = nil; var image: String? = nil }
 
 struct Fatwa: Model, Identifiable {
     var id: String
@@ -317,10 +304,6 @@ struct TeacherDetailResponse: Model {
 }
 
 struct BlogPostResponse: Model { var post: BlogPost }
-struct CommentsPage: Model { @Default<Empty.List<Comment>> var data: [Comment] = [] }
-struct CommentResponse: Model { var comment: Comment }
-struct ContentRequest: Model { var content: String }
-struct LikeResponse: Model { var liked: Bool; var likeCount: Int }
 struct FatwaResponse: Model { var fatwa: Fatwa }
 
 struct AskFatwaRequest: Model {

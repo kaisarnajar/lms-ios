@@ -77,10 +77,6 @@ final class AcademyRepository: Sendable {
     func teacher(_ id: String) async -> ApiResult<TeacherDetailResponse> { await apiCall { try await api.teacher(id) } }
     func blog(page: Int, search: String?) async -> ApiResult<Paged<BlogPost>> { await apiCall { try await api.blog(page: page, search: search?.nilIfBlank) } }
     func blogPost(_ id: String) async -> ApiResult<BlogPost> { await apiCall { try await api.blogPost(id).post } }
-    func blogComments(_ id: String, skip: Int) async -> ApiResult<[Comment]> { await apiCall { try await api.blogComments(id, skip: skip).data } }
-    func addComment(_ id: String, content: String) async -> ApiResult<Comment> { await apiCall { try await api.addComment(id, ContentRequest(content: content)).comment } }
-    func deleteComment(_ id: String) async -> ApiResult<OkResponse> { await apiCall { try await api.deleteComment(id) } }
-    func toggleLike(_ id: String) async -> ApiResult<LikeResponse> { await apiCall { try await api.toggleLike(id) } }
     func fatwas(page: Int, search: String?, category: String?) async -> ApiResult<Paged<Fatwa>> {
         await apiCall { try await api.fatwas(page: page, search: search?.nilIfBlank, category: category) }
     }

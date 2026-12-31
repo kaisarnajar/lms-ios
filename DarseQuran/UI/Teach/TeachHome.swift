@@ -4,8 +4,8 @@ import SwiftUI
 /*
  * The teacher portal (website: /teacher, /teacher/courses/[id], …/students/[enrollmentId]), ported from Android's
  * ui/teach/TeachHome.kt. A course's attendance, grade cards and announcements are the shared course tools in
- * UI/Manage/Courses, opened with Portal.teacher; the teacher's fatwa questions and blog posts are the content screens
- * (`.manage(.teacherFatwa)`, `.manage(.teacherBlogs)`).
+ * UI/Manage/Courses, opened with Portal.teacher; the teacher's fatwa questions are a content screen
+ * (`.manage(.teacherFatwa)`).
  */
 
 // MARK: - home (/teacher)
@@ -39,7 +39,7 @@ final class TeachHomeModel {
     }
 }
 
-/// The teacher's tab: welcome and counts, shortcuts to their fatwa questions and blog posts, then their courses.
+/// The teacher's tab: welcome and counts, a shortcut to their fatwa questions, then their courses.
 struct TeachHomeScreen: View {
     var body: some View {
         WithModel({ TeachHomeModel(app: $0) }) { model in TeachHomeContent(model: model) }
@@ -76,10 +76,7 @@ private struct TeachHomeContent: View {
                 Field("Login email", h.teacher.email)
             }
         }
-        HStack(spacing: 10) {
-            ShortcutTile(label: "Fatwa questions", icon: .questionAnswer) { nav.push(.manage(.teacherFatwa)) }
-            ShortcutTile(label: "Blog posts", icon: .edit) { nav.push(.manage(.teacherBlogs)) }
-        }
+        ShortcutTile(label: "Fatwa questions", icon: .questionAnswer) { nav.push(.manage(.teacherFatwa)) }
         VStack(alignment: .leading, spacing: 0) {
             Spacer().frame(height: 8)
             Text("Your courses").textStyle(Typo.titleLarge).foregroundStyle(Scheme.onSurface).accessibilityAddTraits(.isHeader)
