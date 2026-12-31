@@ -283,15 +283,19 @@ private func openForScreenCheck(_ path: String, _ nav: Navigator) {
     if let tab = tabs[path] { nav.switchTab(tab) } else if let route = routes[path] { nav.push(route) } else { nav.openHref(path) }
 }
 
-/// Scrolls the tallest scroll view on screen, for screenshots without touches.
+/// Scrolls the screen's main list or column, for screenshots without touches.
 @MainActor
 private func scrollScreen(to points: Double) {
-    func scrollViews(in view: UIView) -> [UIScrollView] {
-        (view as? UIScrollView).map { [$0] } ?? [] + view.subviews.flatMap(scrollViews)
-    }
     let windows = UIApplication.shared.connectedScenes.compactMap { ($0 as? UIWindowScene)?.windows }.flatMap { $0 }
-    let visible = windows.flatMap(scrollViews).filter { $0.window != nil && !$0.isHidden && $0.contentSize.height > $0.bounds.height }
-    guard let target = visible.max(by: { $0.bounds.height < $1.bounds.height }) else { return }
-    target.setContentOffset(CGPoint(x: 0, y: min(points, target.contentSize.height + target.adjustedContentInset.bottom - target.bounds.height)), animated: false)
+    guard let window = windows.first(where: \.isKeyWindow) else { return }
+    var view = window.hitTest(CGPoint(x: window.bounds.midX, y: window.bounds.midY), with: nil)
+    while let current = view {
+        if let scroll = current as? UIScrollView, scroll.contentSize.height > scroll.bounds.height {
+            let bottom = scroll.contentSize.height + scroll.adjustedContentInset.bottom - scroll.bounds.height
+            scroll.setContentOffset(CGPoint(x: 0, y: min(points, bottom)), animated: false)
+            return
+        }
+        view = current.superview
+    }
 }
 #endif
