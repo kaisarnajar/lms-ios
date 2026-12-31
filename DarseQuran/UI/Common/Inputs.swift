@@ -147,11 +147,11 @@ struct ChoicePill: View {
         Button(action: onClick) {
             Text(label)
                 .textStyle(Typo.labelLarge)
-                .foregroundStyle(selected ? Scheme.onPrimaryContainer : Scheme.onSurface)
+                .foregroundStyle(selected ? Brand.onCta : Scheme.onSurface)
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, 14)
-                .background(selected ? Scheme.primaryContainer : Scheme.surfaceContainerLowest, in: shape)
-                .overlay(shape.strokeBorder(selected ? Scheme.primary : Brand.outlineSoft, lineWidth: 1))
+                .background(selected ? Brand.cta : Scheme.surfaceContainerLowest, in: shape)
+                .overlay(shape.strokeBorder(selected ? Brand.cta : Brand.outlineSoft, lineWidth: 1))
                 .contentShape(shape)
         }
         .buttonStyle(PressableStyle(shape: shape))
@@ -159,24 +159,22 @@ struct ChoicePill: View {
     }
 }
 
-/// Material's FilterChip as Android uses it (no leading icon): outlined, filled with the secondary container when selected.
-struct FilterChip: View {
+/// The website's TabPills: a round filter, solid emerald when picked.
+struct FilterPill: View {
     let label: String
     let selected: Bool
     let onClick: () -> Void
 
     var body: some View {
-        let shape = RoundedRectangle(cornerRadius: Radius.input)
         Button(action: onClick) {
             Text(label).textStyle(Typo.labelLarge).lineLimit(1)
-            .foregroundStyle(selected ? Scheme.onSecondaryContainer : Scheme.onSurfaceVariant)
-            .padding(.horizontal, 16)
-            .frame(height: 32)
-            .background(selected ? Scheme.secondaryContainer : Color.clear, in: shape)
-            .overlay(shape.strokeBorder(selected ? Color.clear : Scheme.outlineVariant, lineWidth: 1))
-            .contentShape(shape)
+                .foregroundStyle(selected ? Brand.onCta : Scheme.onSurface)
+                .padding(.horizontal, 20).padding(.vertical, 9)
+                .background(selected ? Brand.cta : Scheme.surfaceContainerLowest, in: Capsule())
+                .overlay(Capsule().strokeBorder(selected ? Color.clear : Brand.outlineSoft, lineWidth: 1))
+                .contentShape(Capsule())
         }
-        .buttonStyle(PressableStyle(shape: shape))
+        .buttonStyle(PressableStyle(shape: Capsule()))
         .accessibilityAddTraits(selected ? .isSelected : [])
     }
 }
@@ -191,7 +189,7 @@ struct ChipRow: View {
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: 8) {
                 ForEach(Array(options.enumerated()), id: \.offset) { _, option in
-                    FilterChip(label: option.label, selected: option.id == selected) { onSelect(option.id) }
+                    FilterPill(label: option.label, selected: option.id == selected) { onSelect(option.id) }
                 }
             }
         }

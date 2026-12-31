@@ -215,7 +215,7 @@ struct FilterChips: View {
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: 8) {
                 ForEach(options, id: \.self) { option in
-                    FilterChip(label: option.label, selected: option.value == selected) { onSelect(option.value) }
+                    FilterPill(label: option.label, selected: option.value == selected) { onSelect(option.value) }
                 }
             }
         }

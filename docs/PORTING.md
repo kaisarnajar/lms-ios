@@ -34,7 +34,7 @@ the stub's body; keep its name and parameters.
   `SkeletonBlock`, `LoadContent`, `ArabicText`, `PriceLine`, `PrimaryButton` (gold CTA, 52pt), `SecondaryButton`
   (outlined), `TextButton`, `CtaButton` (pill), `Banner`, `HairlineDivider`.
 - **Inputs** (`UI/Common/Inputs.swift`): `OutlinedField` (Material outlined text field: label, error, supporting text,
-  secure, multi-line via `lines:`), `ChoicePill`, `FilterChip`, `ChipRow`, `Dropdown`, `SearchField`, `SwitchRow`,
+  secure, multi-line via `lines:`), `ChoicePill`, `FilterPill`, `ChipRow`, `Dropdown`, `SearchField`, `SwitchRow`,
   `RadioRow`, `CheckboxRow`.
 - **Screens** (`UI/Common/Scaffold.swift`): `DetailScaffold(title) { … }` (back top bar; Back pops the tab's stack),
   `ScreenColumn` (scrolling column, 20pt padding), `StickyBottomBar`, `.confirmDialog(...)`.

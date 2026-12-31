@@ -220,7 +220,7 @@ private struct InspirationFormContent: View {
         Text("Type").textStyle(Typo.labelLarge).foregroundStyle(Scheme.onSurfaceVariant)
         HStack(spacing: 8) {
             ForEach(inspirationKinds, id: \.0) { value, label in
-                FilterChip(label: label, selected: model.kind == value) { model.kind = value }
+                FilterPill(label: label, selected: model.kind == value) { model.kind = value }
             }
         }
         // Arabic is typed right to left; the preview below shows it as the website sets it.

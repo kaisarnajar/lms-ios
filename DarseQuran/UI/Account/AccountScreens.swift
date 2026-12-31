@@ -560,8 +560,8 @@ private struct NotificationsContent: View {
         }) {
             PagedListBody(model, searchHint: nil, emptyTitle: "You're all caught up", key: \.id, header: {
                 HStack(spacing: 8) {
-                    FilterChip(label: "All", selected: model.state.filter == nil) { model.filter(nil) }
-                    FilterChip(label: "Unread", selected: model.state.filter == "unread") { model.filter("unread") }
+                    FilterPill(label: "All", selected: model.state.filter == nil) { model.filter(nil) }
+                    FilterPill(label: "Unread", selected: model.state.filter == "unread") { model.filter("unread") }
                     Spacer()
                 }
             }) { n in
