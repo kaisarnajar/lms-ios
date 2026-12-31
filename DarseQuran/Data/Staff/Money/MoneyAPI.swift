@@ -409,6 +409,8 @@ struct MoneyAPI: StaffService {
     // /admin/coupons
     func coupons(type: String, page: Int) async throws -> CouponsResponse { try await client.get("admin/coupons", query: ["type": type, "page": "\(page)"]) }
     func createCoupon(_ form: FormBody) async throws -> ActionResponse { try await client.form("POST", "admin/coupons", form) }
+    /// A coupon for one student, without a waiver request; the student is e-mailed and notified.
+    func createSpecialCoupon(_ form: FormBody) async throws -> ActionResponse { try await client.form("POST", "admin/coupons/special", form) }
     func updateCoupon(_ id: String, _ form: FormBody) async throws -> ActionResponse { try await client.form("PATCH", "admin/coupons/\(id.pathEncoded)", form) }
     func deleteCoupon(_ id: String) async throws -> ActionResponse { try await client.delete("admin/coupons/\(id.pathEncoded)") }
     func waiverRequests(page: Int, status: String?) async throws -> Paged<AdminWaiverRequest> {

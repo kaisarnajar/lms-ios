@@ -12,7 +12,7 @@ private let moneyCouponTabs = [
     FilterOption("default", "Default Coupons"),
 ]
 
-private let moneyApplyToOptions: [(value: String, label: String)] = [
+let moneyApplyToOptions: [(value: String, label: String)] = [
     ("BOTH", "Both Enrollment & Course Fees"), ("ENROLLMENT", "Enrollment Fee Only"), ("COURSE", "Course Fee Only"),
 ]
 private let moneyGenderOptions: [(value: String, label: String)] = [("", "All Genders"), ("MALE", "Male"), ("FEMALE", "Female")]
@@ -66,6 +66,7 @@ private struct MoneyCouponsContent: View {
             actions: { IconButton(.insights, label: "Fee waiver finance") { nav.push(.manage(.waiverFinance)) } },
             fab: {
                 if tab == "default" { AddFab("New coupon") { nav.push(.manage(.couponForm(CouponFormRoute()))) } }
+                if tab == "special" { AddFab("New special coupon") { nav.push(.manage(.specialCoupon)) } }
             }
         ) {
             if tab == nil {
@@ -339,7 +340,7 @@ private struct MoneyCouponFormContent: View {
                 Text("This coupon belongs to one student's approved waiver: only the discount, validity and active state can change.")
                     .textStyle(Typo.bodySmall).foregroundStyle(Scheme.onSurfaceVariant)
             } else {
-                FormTextField("Code", text: Binding(get: { model.code }, set: { model.code = $0.uppercased() }), capitalization: .characters)
+                CouponCodeField(code: $model.code, maxLength: couponCodeMax)
             }
             FormNumberField("Discount percentage (%)", text: Binding(get: { model.percentage }, set: { model.percentage = String($0.prefix(3)) }))
             HStack(alignment: .top, spacing: 8) {
