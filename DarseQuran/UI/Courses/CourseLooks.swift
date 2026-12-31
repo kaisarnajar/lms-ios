@@ -64,13 +64,15 @@ struct CourseThumbnail: View {
             .overlay(Circle().strokeBorder(kind.glow.opacity(0.45), lineWidth: 2))
             .frame(maxWidth: .infinity).frame(height: height)
             .background {
-                GeometryReader { geo in
-                    RadialGradient(
-                        stops: [.init(color: kind.glow.opacity(0.45), location: 0), .init(color: .clear, location: 0.85)],
-                        center: .center, startRadius: 0, endRadius: geo.size.width / 2
-                    )
+                ZStack {
+                    Color(hex: 0x0A1214)
+                    GeometryReader { geo in
+                        Rectangle().fill(RadialGradient(
+                            stops: [.init(color: kind.glow.opacity(0.45), location: 0), .init(color: .clear, location: 0.85)],
+                            center: .center, startRadius: 0, endRadius: geo.size.width / 2
+                        ))
+                    }
                 }
-                .background(Color(hex: 0x0A1214))
             }
             .clipped()
             .accessibilityHidden(true)

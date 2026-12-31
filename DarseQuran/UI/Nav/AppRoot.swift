@@ -44,6 +44,11 @@ private struct AppContent: View {
                     .accessibilityHidden(nav.tab != tab)
                     .safeAreaPadding(.bottom, nav.tab == tab && nav.showsTabBar ? BottomBar.height : 0)
             }
+            if nav.tab == .home, nav.showsTabBar {
+                WhatsAppButton(contact: container.config?.brand.contact)
+                    .padding(16).padding(.bottom, BottomBar.height)
+                    .frame(maxWidth: .infinity, alignment: .trailing)
+            }
             if nav.showsTabBar {
                 BottomBar().transition(.move(edge: .bottom).combined(with: .opacity))
             }
@@ -56,9 +61,9 @@ private struct AppContent: View {
             nav.isSignedIn = { app.session != nil }
             nav.toast = { app.toaster.show($0) }
             #if DEBUG
-            // Debug builds: SIMCTL_CHILD_DQA_OPEN=/admin/students opens a website path on launch (for screen checks).
+            // Debug builds: SIMCTL_CHILD_DQA_OPEN=/admin/students opens a website path on launch, ":teachers" a list or tab.
             if let path = ProcessInfo.processInfo.environment["DQA_OPEN"], !path.isEmpty {
-                Task { try? await Task.sleep(for: .seconds(1.5)); nav.openHref(path) }
+                Task { try? await Task.sleep(for: .seconds(1.5)); openForScreenCheck(path, nav) }
             }
             // SIMCTL_CHILD_DQA_SCROLL=600 scrolls the open screen down by that many points.
             if let points = ProcessInfo.processInfo.environment["DQA_SCROLL"].flatMap(Double.init) {
@@ -266,6 +271,17 @@ private struct EdgeSwipeBack: UIViewControllerRepresentable {
 }
 
 #if DEBUG
+/// Screens that have no website path of their own.
+@MainActor
+private func openForScreenCheck(_ path: String, _ nav: Navigator) {
+    let tabs: [String: AppTab] = [":courses": .courses, ":explore": .explore, ":account": .account, ":staff": .staff]
+    let routes: [String: Route] = [
+        ":teachers": .teachers, ":blog": .blog, ":fatwa": .fatwa, ":library": .library, ":announcements": .announcements,
+        ":signIn": .signIn, ":register": .register, ":contact": .contact, ":about": .about, ":cart": .cart, ":editProfile": .editProfile,
+    ]
+    if let tab = tabs[path] { nav.switchTab(tab) } else if let route = routes[path] { nav.push(route) } else { nav.openHref(path) }
+}
+
 /// Scrolls the tallest scroll view on screen, for screenshots without touches.
 @MainActor
 private func scrollScreen(to points: Double) {
@@ -275,6 +291,6 @@ private func scrollScreen(to points: Double) {
     let windows = UIApplication.shared.connectedScenes.compactMap { ($0 as? UIWindowScene)?.windows }.flatMap { $0 }
     let visible = windows.flatMap(scrollViews).filter { $0.window != nil && !$0.isHidden && $0.contentSize.height > $0.bounds.height }
     guard let target = visible.max(by: { $0.bounds.height < $1.bounds.height }) else { return }
-    target.setContentOffset(CGPoint(x: 0, y: min(points, target.contentSize.height - target.bounds.height)), animated: false)
+    target.setContentOffset(CGPoint(x: 0, y: min(points, target.contentSize.height + target.adjustedContentInset.bottom - target.bounds.height)), animated: false)
 }
 #endif
