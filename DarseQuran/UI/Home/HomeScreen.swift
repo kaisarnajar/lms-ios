@@ -19,9 +19,9 @@ private struct HomeContent: View {
             ScrollView {
                 LazyVStack(alignment: .leading, spacing: 0) {
                     HomeHero(
-                        session: model.session, unread: model.unread, inspiration: model.content?.dailyInspiration,
-                        topInset: geo.safeAreaInsets.top,
-                        onNotifications: { nav.push(.notifications) }, onSignIn: { nav.push(.signIn) }
+                        session: model.session, unread: model.unread, topInset: geo.safeAreaInsets.top,
+                        onNotifications: { nav.push(.notifications) }, onSignIn: { nav.push(.signIn) },
+                        onCourses: { nav.switchTab(.courses) }, onContact: { nav.push(.contact) }
                     )
                     if let content = model.content {
                         sections(content)
@@ -68,8 +68,10 @@ private struct HomeContent: View {
                     }
                 }
             }
-        } else if model.session == nil {
-            JoinCard(onSignIn: { nav.push(.signIn) }, onBrowse: { nav.switchTab(.courses) })
+        }
+
+        if let inspiration = content.dailyInspiration {
+            InspirationCard(inspiration: inspiration).padding(.horizontal, 20).padding(.top, 32)
         }
 
         if !content.announcements.isEmpty {
@@ -183,10 +185,11 @@ private struct SectionIntro: View {
 private struct HomeHero: View {
     let session: Session?
     let unread: Int
-    let inspiration: Inspiration?
     let topInset: CGFloat
     let onNotifications: () -> Void
     let onSignIn: () -> Void
+    let onCourses: () -> Void
+    let onContact: () -> Void
 
     var body: some View {
         HeroBox {
@@ -231,10 +234,7 @@ private struct HomeHero: View {
                         .buttonStyle(PressableStyle(shape: Capsule()))
                     }
                 }
-                if let inspiration {
-                    Spacer().frame(height: 18)
-                    InspirationCard(inspiration: inspiration).padding(.trailing, 12)
-                }
+                if session == nil { VisitorHero(onCourses: onCourses, onContact: onContact) }
             }
             .padding(.leading, 20).padding(.trailing, 8)
             .padding(.top, topInset + 8).padding(.bottom, 20)
@@ -260,36 +260,6 @@ private struct UnreadBadge: View {
             .frame(minWidth: 16, minHeight: 16)
             .background(Brand.goldSoft, in: Capsule())
             .fixedSize()
-    }
-}
-
-/// The verse or hadith of the day on the green hero: Arabic, its translation and the reference, in a thin gold frame.
-struct InspirationCard: View {
-    let inspiration: Inspiration
-
-    var body: some View {
-        let shape = RoundedRectangle(cornerRadius: Radius.card, style: .continuous)
-        VStack(spacing: 0) {
-            Overline(text: inspiration.kind == "HADITH" ? "Hadith of the day" : "Verse of the day", color: Brand.goldSoft)
-            // Nastaleeq's marks rise well above the cap height; leave them room.
-            Spacer().frame(height: 18)
-            ArabicText(text: inspiration.arabicText, color: Brand.onHero, size: 24)
-            Spacer().frame(height: 6)
-            Text(inspiration.englishTranslation)
-                .font(slantedFont(Typo.bodyMedium))
-                .tracking(Typo.bodyMedium.tracking)
-                .lineSpacing(Typo.bodyMedium.lineSpacing)
-                .foregroundStyle(Brand.onHero.opacity(0.9))
-                .multilineTextAlignment(.center)
-            if let reference = inspiration.reference {
-                Spacer().frame(height: 8)
-                Text("— \(reference)").textStyle(Typo.labelMedium).foregroundStyle(Brand.goldSoft)
-            }
-        }
-        .frame(maxWidth: .infinity)
-        .padding(.horizontal, 18).padding(.vertical, 16)
-        .background(Color.white.opacity(0.06), in: shape)
-        .overlay(shape.strokeBorder(Brand.goldSoft.opacity(0.55), lineWidth: 1))
     }
 }
 
@@ -347,48 +317,6 @@ private struct VerifyEmailResend: View {
             }
         }
         .padding(.horizontal, 20)
-    }
-}
-
-/// A visitor's invitation: sign in, or browse the catalogue.
-private struct JoinCard: View {
-    let onSignIn: () -> Void
-    let onBrowse: () -> Void
-
-    var body: some View {
-        AppCard(color: Scheme.primaryContainer) {
-            HStack(spacing: 0) {
-                Icon.school.image.font(.system(size: 26)).foregroundStyle(Scheme.onPrimaryContainer).frame(width: 32, height: 32)
-                Spacer().frame(width: 14)
-                VStack(alignment: .leading, spacing: 0) {
-                    Text("Learn with the academy").textStyle(Typo.titleMedium).foregroundStyle(Scheme.onPrimaryContainer)
-                    Text("Quran, Tajweed, Fiqh and more with qualified teachers.").textStyle(Typo.bodySmall).foregroundStyle(Scheme.onPrimaryContainer)
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
-            }
-            Spacer().frame(height: 14)
-            HStack(spacing: 10) {
-                CtaButton("Sign in", fullWidth: true, action: onSignIn)
-                OutlinedPillButton(text: "Browse courses", action: onBrowse)
-            }
-        }
-        .padding(20)
-    }
-}
-
-/// Material's OutlinedButton: a pill outline with the label in the primary colour.
-struct OutlinedPillButton: View {
-    let text: String
-    let action: () -> Void
-    var body: some View {
-        Button(action: action) {
-            Text(text).textStyle(Typo.labelLarge).foregroundStyle(Scheme.primary).lineLimit(1)
-                .padding(.horizontal, 16)
-                .frame(maxWidth: .infinity, minHeight: 40)
-                .overlay(Capsule().strokeBorder(Scheme.outline, lineWidth: 1))
-                .contentShape(Capsule())
-        }
-        .buttonStyle(PressableStyle(shape: Capsule()))
     }
 }
 
@@ -623,13 +551,4 @@ private struct TestimonialCard: View {
         }
         .frame(width: 280)
     }
-}
-
-/// [style] slanted like Compose's synthesized italic (Poppins has no italic face in the app), scaled with Dynamic Type.
-@MainActor
-func slantedFont(_ style: AppTextStyle) -> Font {
-    let size = UIFontMetrics(forTextStyle: .callout).scaledValue(for: style.size)
-    let base = UIFont(name: style.fontName, size: size) ?? .systemFont(ofSize: size)
-    let slant = CGAffineTransform(a: 1, b: 0, c: 0.2, d: 1, tx: 0, ty: 0)
-    return Font(UIFont(descriptor: base.fontDescriptor.withMatrix(slant), size: size))
 }

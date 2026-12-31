@@ -121,17 +121,21 @@ struct PillButton: View {
     var outline: Color? = nil
     var fullWidth = false
     var height: CGFloat = 40
+    var trailing: Icon? = nil
     let action: () -> Void
 
     var body: some View {
         Button(action: action) {
-            Text(text).textStyle(Typo.labelLarge)
-                .padding(.horizontal, 24)
-                .frame(maxWidth: fullWidth ? .infinity : nil, minHeight: height)
-                .foregroundStyle(foreground)
-                .background(background ?? .clear, in: Capsule())
-                .overlay { if let outline { Capsule().strokeBorder(outline, lineWidth: 1) } }
-                .contentShape(Capsule())
+            HStack(spacing: 8) {
+                Text(text).textStyle(Typo.labelLarge)
+                if let trailing { trailing.image.font(.system(size: 14, weight: .semibold)).accessibilityHidden(true) }
+            }
+            .padding(.horizontal, 24)
+            .frame(maxWidth: fullWidth ? .infinity : nil, minHeight: height)
+            .foregroundStyle(foreground)
+            .background(background ?? .clear, in: Capsule())
+            .overlay { if let outline { Capsule().strokeBorder(outline, lineWidth: 1) } }
+            .contentShape(Capsule())
         }
         .buttonStyle(PressableStyle(shape: Capsule()))
     }
