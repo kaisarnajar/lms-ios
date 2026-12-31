@@ -46,6 +46,7 @@ enum Route: Hashable, Sendable {
     case deleteAccount
     case contact
     case about
+    case faq
     case server
 
     // Staff (teacher, admin and developer screens; see UI/Manage/ManageRoutes.swift)

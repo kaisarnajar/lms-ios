@@ -29,7 +29,15 @@ func routeForHref(_ href: String, shell: Shell) -> HrefDestination? {
 
 /// The website's public pages that have a screen in the app; "/fatwa/ask" is the form, not a fatwa called "ask".
 private func routeForPublicHref(_ parts: [String]) -> Route? {
-    guard parts.count > 1 else { return parts == ["bookstore"] ? .bookstore : nil }
+    guard parts.count > 1 else {
+        switch parts.first {
+        case "bookstore": return .bookstore
+        case "about": return .about
+        case "faq": return .faq
+        case "contact": return .contact
+        default: return nil
+        }
+    }
     let id = parts[1]
     switch parts[0] {
     case "blog": return .blogPost(id: id)

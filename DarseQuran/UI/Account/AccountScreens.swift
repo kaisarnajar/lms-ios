@@ -79,6 +79,7 @@ private struct AccountContent: View {
                 AccountGroup(title: "Academy")
                 AccountEntry(icon: .supportAgent, label: "Contact us") { nav.push(.contact) }
                 AccountEntry(icon: .infoFilled, label: "About the academy") { nav.push(.about) }
+                AccountEntry(icon: .questionAnswerFilled, label: "Questions & answers") { nav.push(.faq) }
                 AccountEntry(icon: .policyFilled, label: "Privacy policy") {
                     openWeb(container.config?.policies.privacyPolicyUrl.nilIfBlank ?? "/privacy-policy")
                 }
@@ -727,41 +728,3 @@ private let deletionFacts = [
     "Receipts and fee history are kept without your personal details, because the academy must keep financial records.",
     "You can register again later with the same e-mail address.",
 ]
-
-// MARK: - about
-
-struct AboutScreen: View {
-    @Environment(Navigator.self) private var nav
-
-    var body: some View {
-        DetailScaffold("About") {
-            ScrollView {
-                VStack(spacing: 0) {
-                    HeroBox {
-                        VStack(spacing: 0) {
-                            Image("Logo").resizable().scaledToFit()
-                                .frame(width: 84, height: 84).background(Color.white).clipShape(Circle())
-                                .accessibilityHidden(true)
-                            Spacer().frame(height: 14)
-                            Text("Darse Quran Academy").textStyle(Typo.headlineSmall).foregroundStyle(Brand.onHero)
-                            ArabicText(text: "خَيْرُكُمْ مَنْ تَعَلَّمَ الْقُرْآنَ وَعَلَّمَهُ", color: Brand.goldSoft, size: 22)
-                            Text("The best among you are those who learn the Quran and teach it.")
-                                .textStyle(Typo.bodySmall).foregroundStyle(Brand.onHero.opacity(0.85))
-                                .multilineTextAlignment(.center)
-                        }
-                        .frame(maxWidth: .infinity)
-                        .padding(28)
-                    }
-                    .clipped() // HeroBox's pattern runs past its bottom edge
-                    VStack(alignment: .leading, spacing: 14) {
-                        Text("Darse Quran Academy teaches the Quran, Tajweed, Islamic jurisprudence, Hadith and the Arabic language with qualified teachers, online and in person, for students of every age.")
-                            .textStyle(Typo.bodyLarge).foregroundStyle(Scheme.onSurface)
-                        PrimaryButton("Meet our teachers") { nav.push(.teachers) }
-                        SecondaryButton("Visit the website") { openWeb("/about") }
-                    }
-                    .padding(Spacing.screen)
-                }
-            }
-        }
-    }
-}

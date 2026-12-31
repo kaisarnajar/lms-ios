@@ -162,6 +162,7 @@ struct RouteView: View {
             case .deleteAccount: DeleteAccountScreen()
             case .contact: ContactScreen()
             case .about: AboutScreen()
+            case .faq: FaqScreen()
             case .server:
                 if AppEnvironment.isDebugBuild { ServerScreen() } else { EmptyView() }
             case .manage(let r): ManageDestination(route: r)
