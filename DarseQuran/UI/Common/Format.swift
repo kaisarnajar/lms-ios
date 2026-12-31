@@ -22,6 +22,9 @@ private let inrPaise: NumberFormatter = {
     return f
 }()
 
+/// A count in the website's Indian grouping: 1234567 → "12,34,567".
+func formatCount(_ n: Int) -> String { inr.string(from: NSNumber(value: n)) ?? "\(n)" }
+
 /// ₹ from paise in Indian grouping: 34900 → "₹349", 12350 → "₹123.50", -158475350 → "-₹15,84,753.50". With [exact]
 /// the paise always show ("₹50.00"), as charge tables print them. Worked out in exact decimals, not by dividing a Double.
 func formatInr(_ paise: Int64, exact: Bool = false) -> String {

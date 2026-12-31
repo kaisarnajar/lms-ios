@@ -152,6 +152,10 @@ enum ManageRoute: Hashable, Sendable {
     case couponForm(CouponFormRoute)
     /// SpecialCouponScreen: a new coupon for one student.
     case specialCoupon
+
+    // MARK: analytics
+    /// SiteAnalyticsScreen.
+    case siteAnalytics
 }
 
 /// The coupon form's arguments; an edit carries the coupon's current values (there is no single-coupon read).
@@ -195,6 +199,7 @@ let adminHrefRoutes: [String: ManageRoute] = [
     "/admin/shipping-charges": .shippingCharges,
     "/admin/coupons": .coupons,
     "/admin/coupons/finance": .waiverFinance,
+    "/admin/analytics": .siteAnalytics,
 ]
 
 /// A record's own page on the website (`/admin/students/{id}`, …) → its app screen.
@@ -324,6 +329,7 @@ struct ManageDestination: View {
         case .waiverFinance: WaiverFinanceScreen()
         case .couponForm(let route): CouponFormScreen(route: route)
         case .specialCoupon: SpecialCouponScreen()
+        case .siteAnalytics: SiteAnalyticsScreen()
         }
     }
 }
