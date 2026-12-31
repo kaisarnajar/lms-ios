@@ -8,7 +8,7 @@ SWIFT_VERSION = 6.0
 TARGETED_DEVICE_FAMILY = 1
 
 // The current Vercel staging deployment, as Android's default. "//" starts a comment in an xcconfig, hence "/$()/".
-STAGING_BASE_URL_DEFAULT = https:/$()/staging-learning-management-system-teal-ten.vercel.app
+STAGING_BASE_URL_DEFAULT = https:/$()/kaisarnajar-lms-web.vercel.app
 
 // Google Sign-In. Without both IDs the "Continue with Google" button is hidden.
 // GOOGLE_IOS_CLIENT_ID: the iOS OAuth client (Google Cloud). GOOGLE_SERVER_CLIENT_ID: the Web client ID Android uses,
