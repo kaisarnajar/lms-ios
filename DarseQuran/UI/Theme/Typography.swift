@@ -3,7 +3,7 @@ import UIKit
 
 /*
  * The type scale, ported from Android's Type.kt (Material 3 sizes with the app's overrides). Source Serif 4 for hero
- * and page titles, Poppins for everything else, Amiri for Arabic. Every style scales with Dynamic Type relative to the
+ * and page titles, Poppins for everything else, Indo-Pak Nastaleeq for verses and hadith, Amiri for other Arabic. Every style scales with Dynamic Type relative to the
  * closest iOS text style.
  */
 
@@ -17,6 +17,7 @@ enum FontName {
     static let sansSemiBold = "Poppins-SemiBold"
     static let arabicRegular = "Amiri-Regular"
     static let arabicBold = "Amiri-Bold"
+    static let indoPak = "AlQuranIndoPakbyQuranWBW"
 }
 
 /// One text style: face, size, line height and letter spacing, as Compose's TextStyle.
@@ -69,8 +70,8 @@ enum Typo {
     static let sectionTitle = AppTextStyle(fontName: FontName.sansSemiBold, size: 18, lineHeight: 24, tracking: 18 * 0.06, relativeTo: .headline)
     /// Small-caps style label used above sections and on the inspiration card (0.14em).
     static let overline = AppTextStyle(fontName: FontName.sansSemiBold, size: 11, lineHeight: 16, tracking: 11 * 0.14, relativeTo: .caption2)
-    /// Arabic (verses, hadith) and Urdu titles.
-    static let arabic = AppTextStyle(fontName: FontName.arabicRegular, size: 26, lineHeight: 48, tracking: 0, relativeTo: .title)
+    /// Verses and hadith, as the website's .indo-pak-arabic.
+    static let arabic = AppTextStyle(fontName: FontName.indoPak, size: 26, lineHeight: 52, tracking: 0, relativeTo: .title)
     /// Readers (blog bodies, fatwa answers) in the serif face.
     static let serifBody = AppTextStyle(fontName: FontName.serifRegular, size: 16, lineHeight: 26, tracking: 0, relativeTo: .body)
     static let serifItalic = AppTextStyle(fontName: FontName.serifItalic, size: 15, lineHeight: 24, tracking: 0, relativeTo: .body)

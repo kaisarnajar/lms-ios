@@ -436,14 +436,14 @@ struct LoadContent<T, Content: View>: View {
 
 // MARK: - content
 
-/// Arabic text set in Amiri, right to left, centred.
+/// Arabic text set in the website's Indo-Pak Nastaleeq, right to left, centred.
 struct ArabicText: View {
     let text: String
     var color: Color = Scheme.onSurface
     var size: CGFloat = 26
 
     var body: some View {
-        let style = Typo.arabic.with(size: size, lineHeight: size * 1.85)
+        let style = Typo.arabic.with(size: size, lineHeight: size * 2)
         Text(text)
             .textStyle(style)
             .foregroundStyle(color)

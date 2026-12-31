@@ -57,6 +57,7 @@ targets:
         UIAppFonts:
           - amiri_regular.ttf
           - amiri_bold.ttf
+          - indopak_nastaleeq.ttf
           - poppins_regular.ttf
           - poppins_medium.ttf
           - poppins_semibold.ttf

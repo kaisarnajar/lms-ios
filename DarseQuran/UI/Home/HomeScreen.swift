@@ -271,7 +271,7 @@ struct InspirationCard: View {
         let shape = RoundedRectangle(cornerRadius: Radius.card, style: .continuous)
         VStack(spacing: 0) {
             Overline(text: inspiration.kind == "HADITH" ? "Hadith of the day" : "Verse of the day", color: Brand.goldSoft)
-            // Amiri's marks rise well above the cap height; leave them room.
+            // Nastaleeq's marks rise well above the cap height; leave them room.
             Spacer().frame(height: 18)
             ArabicText(text: inspiration.arabicText, color: Brand.onHero, size: 24)
             Spacer().frame(height: 6)
