@@ -15,9 +15,7 @@ struct ContactScreen: View {
                     AppCard {
                         if !contact.whatsapp.trimmed.isEmpty {
                             ContactLine(icon: .phone, text: "WhatsApp +\(contact.whatsapp)") {
-                                let number = contact.whatsapp.filter(isDigitChar)
-                                let text = contact.whatsappDefaultMessage.addingPercentEncoding(withAllowedCharacters: .alphanumerics) ?? ""
-                                if let url = URL(string: "https://wa.me/\(number)?text=\(text)") { UIApplication.shared.open(url) }
+                                if let url = whatsAppUrl(contact) { UIApplication.shared.open(url) }
                             }
                         }
                         if !contact.phone.trimmed.isEmpty {

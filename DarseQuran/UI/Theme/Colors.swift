@@ -99,3 +99,10 @@ enum Brand {
     /// The card's soft shadow (black at 12%).
     static let cardShadow = Color.black.opacity(0.12)
 }
+
+/// Colours that are the same in light and dark: the hero's ivory tile, the experience band and WhatsApp's green.
+enum FixedColors {
+    static let ivory = Color(hex: 0xFFFDF8)
+    static let bandEdge = Color(hex: 0xB78A2A)
+    static let whatsApp = Color(hex: 0x25D366)
+}
