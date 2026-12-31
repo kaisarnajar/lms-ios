@@ -469,7 +469,7 @@ struct PriceLine: View {
     }
 }
 
-/// The website's primary button: gold with dark text, 52pt tall, full width (Android's PrimaryButton).
+/// The website's primary button: emerald with white text, 52pt tall, full width (Android's PrimaryButton).
 struct PrimaryButton: View {
     let text: String
     var enabled: Bool = true
@@ -496,7 +496,7 @@ struct PrimaryButton: View {
     }
 }
 
-/// Material's filled Button (pill), gold with dark text, as MessageState's action.
+/// Material's filled Button (pill), emerald with white text, as MessageState's action.
 struct CtaButton: View {
     let text: String
     var fullWidth: Bool = false

@@ -2,12 +2,12 @@ import SwiftUI
 
 /// Shapes and spacing from DESIGN.md and Theme.kt (AcademyShapes): a 4pt grid, 20pt screen padding, 16pt card padding.
 enum Radius {
-    /// extraSmall
-    static let xs: CGFloat = 6
+    /// Text fields (extraSmall).
+    static let xs: CGFloat = 10
     /// Inputs and full-width buttons (small / medium).
     static let input: CGFloat = 8
     /// Cards (large).
-    static let card: CGFloat = 12
+    static let card: CGFloat = 14
     /// Sheets and dialogs (extraLarge).
     static let sheet: CGFloat = 16
 }

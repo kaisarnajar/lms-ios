@@ -159,7 +159,7 @@ private struct AccountContent: View {
                     Text("Sign in to apply for courses, pay fees and follow your progress.")
                         .textStyle(Typo.bodyMedium).foregroundStyle(Brand.onHero.opacity(0.85))
                     HStack(spacing: 10) {
-                        PillButton(text: "Sign in", background: Brand.goldSoft, foreground: .black) { nav.push(.signIn) }
+                        PillButton(text: "Sign in", background: Brand.goldSoft, foreground: Brand.onGold) { nav.push(.signIn) }
                         PillButton(text: "Create account", foreground: Brand.onHero, outline: Scheme.outline) { nav.push(.register) }
                     }
                     .padding(.top, 16)

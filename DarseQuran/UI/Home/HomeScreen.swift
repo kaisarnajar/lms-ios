@@ -200,7 +200,7 @@ private struct HomeHero: View {
                         .accessibilityLabel("Darse Quran Academy")
                     Spacer().frame(width: 12)
                     VStack(alignment: .leading, spacing: 0) {
-                        Text("Assalamu alaikum").textStyle(Typo.bodySmall).foregroundStyle(Brand.mint)
+                        Text("Assalamu alaikum").textStyle(Typo.bodySmall).foregroundStyle(Brand.onHeroMuted)
                         Text(greetingName)
                             .textStyle(Typo.titleLarge)
                             .foregroundStyle(Brand.onHero)
@@ -255,7 +255,7 @@ private struct UnreadBadge: View {
     var body: some View {
         Text(count > 9 ? "9+" : "\(count)")
             .textStyle(Typo.labelSmall)
-            .foregroundStyle(Color.black)
+            .foregroundStyle(Brand.onGold)
             .padding(.horizontal, 4)
             .frame(minWidth: 16, minHeight: 16)
             .background(Brand.goldSoft, in: Capsule())
@@ -459,7 +459,7 @@ struct HomeCourseTile: View {
                 VStack(alignment: .leading, spacing: 0) {
                     Overline(text: course.category.trimmed.isEmpty ? "Course" : course.category, color: Brand.goldSoft)
                     Spacer().frame(height: 4)
-                    Text(course.level).textStyle(Typo.labelMedium).foregroundStyle(Brand.mint)
+                    Text(course.level).textStyle(Typo.labelMedium).foregroundStyle(Brand.onHeroMuted)
                 }
                 .padding(14)
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)

@@ -176,7 +176,7 @@ struct CourseCard: View {
                     Overline(text: course.category.trimmed.isEmpty ? "Course" : course.category, color: Brand.goldSoft)
                     Spacer()
                     if !course.level.trimmed.isEmpty {
-                        Text(course.level).textStyle(Typo.labelMedium).foregroundStyle(Brand.mint)
+                        Text(course.level).textStyle(Typo.labelMedium).foregroundStyle(Brand.onHeroMuted)
                     }
                 }
                 .padding(.horizontal, 16)
