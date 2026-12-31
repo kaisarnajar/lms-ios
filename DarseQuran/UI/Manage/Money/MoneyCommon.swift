@@ -330,7 +330,7 @@ struct MoneyCtaButton: View {
                 if let icon { icon.image.font(.system(size: 16, weight: .medium)) }
                 Text(text).textStyle(Typo.labelLarge).lineLimit(1)
             }
-            .padding(.leading, icon == nil ? 24 : 16).padding(.trailing, 24)
+            .padding(.leading, icon == nil ? 24 : 16).padding(.trailing, fullWidth ? 16 : 24)
             .frame(maxWidth: fullWidth ? .infinity : nil, minHeight: 40)
         }
         .buttonStyle(FilledStyle(background: Brand.cta, foreground: Brand.onCta, radius: 20))

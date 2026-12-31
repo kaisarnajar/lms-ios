@@ -279,6 +279,7 @@ private func openForScreenCheck(_ path: String, _ nav: Navigator) {
     let routes: [String: Route] = [
         ":teachers": .teachers, ":blog": .blog, ":fatwa": .fatwa, ":library": .library, ":announcements": .announcements,
         ":signIn": .signIn, ":register": .register, ":contact": .contact, ":about": .about, ":cart": .cart, ":editProfile": .editProfile,
+        ":specialCoupon": .manage(.specialCoupon),
     ]
     if let tab = tabs[path] { nav.switchTab(tab) } else if let route = routes[path] { nav.push(route) } else { nav.openHref(path) }
 }
