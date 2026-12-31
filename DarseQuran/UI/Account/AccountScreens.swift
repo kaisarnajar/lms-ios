@@ -131,17 +131,13 @@ private struct AccountContent: View {
                 if let session {
                     let user = session.user
                     HStack(spacing: 16) {
-                        Avatar(name: profile?.name ?? user.name, image: profile?.image ?? user.image, size: 64)
+                        Avatar(name: profile?.name ?? user.name, image: profile?.image ?? user.image, size: 72, ring: true)
                         VStack(alignment: .leading, spacing: 0) {
+                            Overline(text: roleLabel(user.role) ?? "Student profile", color: Brand.goldLight)
                             Text(profile?.name ?? user.name ?? "Student")
-                                .textStyle(Typo.headlineSmall).foregroundStyle(Brand.onHero).lineLimit(1).truncationMode(.tail)
+                                .textStyle(Typo.headlineSmall).foregroundStyle(Brand.onHero).lineLimit(2)
                             Text(user.email).textStyle(Typo.bodySmall).foregroundStyle(Brand.onHero.opacity(0.8))
-                            if let role = roleLabel(user.role) {
-                                Text(role).textStyle(Typo.labelLarge).foregroundStyle(Brand.goldSoft).padding(.top, 6)
-                            }
-                            if let number = profile?.registrationNumber ?? user.registrationNumber {
-                                Text(number).textStyle(Typo.labelLarge).foregroundStyle(Brand.goldSoft).padding(.top, 6)
-                            }
+                            if let number = profile?.registrationNumber ?? user.registrationNumber { studentId(number) }
                         }
                         .frame(maxWidth: .infinity, alignment: .leading)
                     }
@@ -153,15 +149,14 @@ private struct AccountContent: View {
                         .padding(.top, 14)
                     }
                 } else {
-                    Image("Logo").resizable().scaledToFit()
-                        .frame(width: 64, height: 64).background(Color.white).clipShape(Circle())
-                        .accessibilityHidden(true)
-                    Text("Your academy account").textStyle(Typo.headlineSmall).foregroundStyle(Brand.onHero).padding(.top, 14)
+                    LogoTile(size: 64)
+                    Overline(text: "Darse Quran Academy", color: Brand.goldLight).padding(.top, 14)
+                    Text("Your academy account").textStyle(Typo.headlineMedium).foregroundStyle(Brand.onHero).padding(.top, 4)
                     Text("Sign in to apply for courses, pay fees and follow your progress.")
                         .textStyle(Typo.bodyMedium).foregroundStyle(Brand.onHero.opacity(0.85))
                     HStack(spacing: 10) {
                         PillButton(text: "Sign in", background: Brand.goldSoft, foreground: Brand.onGold) { nav.push(.signIn) }
-                        PillButton(text: "Create account", foreground: Brand.onHero, outline: Scheme.outline) { nav.push(.register) }
+                        PillButton(text: "Create account", foreground: Brand.onHero, outline: .white.opacity(0.25)) { nav.push(.register) }
                     }
                     .padding(.top, 16)
                 }
@@ -171,6 +166,15 @@ private struct AccountContent: View {
         }
         .clipped() // HeroBox's pattern runs past its bottom edge
     }
+}
+
+/// "Student ID: …" in the website's gold-edged pill.
+@MainActor
+private func studentId(_ number: String) -> some View {
+    Text("Student ID: \(number)").textStyle(Typo.labelMedium).foregroundStyle(Brand.goldLight)
+        .padding(.horizontal, 12).padding(.vertical, 4)
+        .overlay(Capsule().strokeBorder(Brand.goldLight.opacity(0.5), lineWidth: 1))
+        .padding(.top, 8)
 }
 
 private var appVersion: String { Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "" }

@@ -138,3 +138,15 @@ func initials(_ name: String?) -> String {
     let letters = (name ?? "?").trimmed.split(separator: " ").filter { !$0.isEmpty }.prefix(2).map { $0.prefix(1).uppercased() }.joined()
     return letters.isEmpty ? "?" : letters
 }
+
+/// The academy's logo on an ivory tile, for the emerald headers.
+struct LogoTile: View {
+    let size: CGFloat
+
+    var body: some View {
+        Image("Logo").resizable().scaledToFit().padding(6)
+            .frame(width: size, height: size)
+            .background(FixedColors.ivory, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+            .accessibilityHidden(true)
+    }
+}

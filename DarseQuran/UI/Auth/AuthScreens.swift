@@ -250,14 +250,8 @@ private struct AuthFrame<Content: View>: View {
                     VStack(alignment: .leading, spacing: 0) {
                         IconButton(.back, label: "Back", tint: Brand.onHero, action: onBack)
                         VStack(spacing: 0) {
-                            Image("Logo")
-                                .resizable()
-                                .scaledToFit()
-                                .frame(width: 72, height: 72)
-                                .background(Color.white)
-                                .clipShape(Circle())
-                                .accessibilityHidden(true)
-                            Spacer().frame(height: 14)
+                            LogoTile(size: 72).padding(.bottom, 16)
+                            Overline(text: "Darse Quran Academy", color: Brand.goldLight).padding(.bottom, 6)
                             Text(title)
                                 .textStyle(Typo.headlineMedium)
                                 .foregroundStyle(Brand.onHero)
