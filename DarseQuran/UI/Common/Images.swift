@@ -95,27 +95,38 @@ struct RemoteImage: View {
 struct LogoPlaceholder: View {
     var body: some View {
         ZStack {
-            LinearGradient(colors: [Brand.hero, Brand.heroDeep], startPoint: .topLeading, endPoint: .bottomTrailing)
+            heroGradient
             Image("Logo").resizable().scaledToFit().frame(width: 44, height: 44).clipShape(Circle()).opacity(0.5)
         }
     }
 }
 
-/// Initials avatar or photo (Android's Avatar). The website's default male/female icons count as "no photo".
+/// Initials avatar or photo (Android's Avatar); [ring] adds the website's gold ring, for who a card or page is about.
+/// The website's default male/female icons count as "no photo".
 struct Avatar: View {
     let name: String?
     let image: String?
     var size: CGFloat = 44
+    var ring = false
 
     var body: some View {
+        if ring {
+            picture.padding(4).overlay(Circle().strokeBorder(Brand.gold.opacity(0.4), lineWidth: 2))
+        } else {
+            picture
+        }
+    }
+
+    @ViewBuilder
+    private var picture: some View {
         if let url = resolveUrl(image), !url.absoluteString.contains("/assets/") {
             RemoteImage(path: url.absoluteString, contentDescription: name)
-                .frame(width: size, height: size)
+                .frame(width: size, height: size, alignment: .top)
                 .clipShape(Circle())
         } else {
             ZStack {
-                Circle().fill(Scheme.primaryContainer)
-                Text(initials(name)).textStyle(Typo.titleSmall).foregroundStyle(Scheme.onPrimaryContainer)
+                Circle().fill(Brand.cta)
+                Text(initials(name)).textStyle(size >= 56 ? Typo.titleLarge : Typo.titleSmall).foregroundStyle(Brand.onCta)
             }
             .frame(width: size, height: size)
             .accessibilityLabel(name ?? "")

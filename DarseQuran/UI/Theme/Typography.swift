@@ -2,8 +2,8 @@ import SwiftUI
 import UIKit
 
 /*
- * The type scale, ported from Android's Type.kt (Material 3 sizes with the app's overrides). Source Serif 4 for hero
- * and page titles, Poppins for everything else, Indo-Pak Nastaleeq for verses and hadith, Amiri for other Arabic. Every style scales with Dynamic Type relative to the
+ * The type scale, ported from Android's Type.kt (Material 3 sizes with the app's overrides). Source Serif 4 for every
+ * heading down to a card's title, Poppins for everything else, Indo-Pak Nastaleeq for verses and hadith, Amiri for other Arabic. Every style scales with Dynamic Type relative to the
  * closest iOS text style.
  */
 
@@ -54,10 +54,9 @@ enum Typo {
     static let displaySmall = AppTextStyle(fontName: FontName.serifSemiBold, size: 36, lineHeight: 44, tracking: 0, relativeTo: .largeTitle)
     static let headlineLarge = AppTextStyle(fontName: FontName.serifSemiBold, size: 32, lineHeight: 40, tracking: 0, relativeTo: .largeTitle)
     static let headlineMedium = AppTextStyle(fontName: FontName.serifSemiBold, size: 26, lineHeight: 36, tracking: 0, relativeTo: .title)
-    // Below the page title the website's headings are Poppins bold; Source Serif is kept for hero and page titles.
-    static let headlineSmall = AppTextStyle(fontName: FontName.sansSemiBold, size: 22, lineHeight: 32, tracking: 0, relativeTo: .title2)
-    static let titleLarge = AppTextStyle(fontName: FontName.sansSemiBold, size: 19, lineHeight: 28, tracking: 0, relativeTo: .title3)
-    static let titleMedium = AppTextStyle(fontName: FontName.sansSemiBold, size: 15, lineHeight: 24, tracking: 0.15, relativeTo: .headline)
+    static let headlineSmall = AppTextStyle(fontName: FontName.serifSemiBold, size: 24, lineHeight: 32, tracking: 0, relativeTo: .title2)
+    static let titleLarge = AppTextStyle(fontName: FontName.serifSemiBold, size: 20, lineHeight: 28, tracking: 0, relativeTo: .title3)
+    static let titleMedium = AppTextStyle(fontName: FontName.serifSemiBold, size: 17, lineHeight: 22, tracking: 0, relativeTo: .headline)
     static let titleSmall = AppTextStyle(fontName: FontName.sansSemiBold, size: 13, lineHeight: 20, tracking: 0.1, relativeTo: .subheadline)
     static let bodyLarge = AppTextStyle(fontName: FontName.sansRegular, size: 15, lineHeight: 24, tracking: 0.5, relativeTo: .body)
     static let bodyMedium = AppTextStyle(fontName: FontName.sansRegular, size: 14, lineHeight: 21, tracking: 0.25, relativeTo: .callout)
@@ -66,10 +65,10 @@ enum Typo {
     static let labelMedium = AppTextStyle(fontName: FontName.sansMedium, size: 12, lineHeight: 16, tracking: 0.5, relativeTo: .caption)
     static let labelSmall = AppTextStyle(fontName: FontName.sansMedium, size: 11, lineHeight: 16, tracking: 0.5, relativeTo: .caption2)
 
-    /// The website's split section title (SplitSectionTitle): bold, uppercase, slightly spaced (0.06em).
-    static let sectionTitle = AppTextStyle(fontName: FontName.sansSemiBold, size: 18, lineHeight: 24, tracking: 18 * 0.06, relativeTo: .headline)
-    /// Small-caps style label used above sections and on the inspiration card (0.14em).
-    static let overline = AppTextStyle(fontName: FontName.sansSemiBold, size: 11, lineHeight: 16, tracking: 11 * 0.14, relativeTo: .caption2)
+    /// The website's split section title (SplitSectionTitle): serif, slightly tightened (-0.02em).
+    static let sectionTitle = AppTextStyle(fontName: FontName.serifSemiBold, size: 26, lineHeight: 32, tracking: 26 * -0.02, relativeTo: .title2)
+    /// The website's .section-kicker: the small gold capitals above a section title (0.16em).
+    static let overline = AppTextStyle(fontName: FontName.sansSemiBold, size: 11, lineHeight: 16, tracking: 11 * 0.16, relativeTo: .caption2)
     /// Verses and hadith, as the website's .indo-pak-arabic.
     static let arabic = AppTextStyle(fontName: FontName.indoPak, size: 26, lineHeight: 52, tracking: 0, relativeTo: .title)
     /// Readers (blog bodies, fatwa answers) in the serif face.

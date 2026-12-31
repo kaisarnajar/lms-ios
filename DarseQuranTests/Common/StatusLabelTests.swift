@@ -50,13 +50,13 @@ final class StatusLabelTests: XCTestCase {
 
     func testTheLastWordIsTheAccentAsOnTheWebsite() {
         let t = splitTitle("Featured courses")
-        XCTAssertEqual("FEATURED COURSES", t.lead + t.accent)
-        XCTAssertEqual("COURSES", t.accent)
+        XCTAssertEqual("Featured courses", t.lead + t.accent)
+        XCTAssertEqual("courses", t.accent)
     }
 
     func testAOneWordTitleIsAllAccent() {
         let t = splitTitle("Announcements")
         XCTAssertEqual("", t.lead)
-        XCTAssertEqual("ANNOUNCEMENTS", t.accent)
+        XCTAssertEqual("Announcements", t.accent)
     }
 }

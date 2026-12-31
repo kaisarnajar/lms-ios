@@ -99,23 +99,42 @@ extension PressableStyle where S == Rectangle {
 
 // MARK: - structure
 
-/// The website's SplitSectionTitle: uppercase, the last word in gold ("FEATURED **COURSES**"), the rest in the text colour.
+/// The website's SplitSectionTitle: the last word in gold ("Our **Courses**"), the rest in the text colour.
 func splitTitle(_ title: String) -> (lead: String, accent: String) {
-    let words = title.trimmed.uppercased()
+    let words = title.trimmed
     guard let cut = words.lastIndex(of: " "), cut > words.startIndex else { return ("", words) }
     return (String(words[...cut]), String(words[words.index(after: cut)...]))
 }
 
-/// Section heading with the last word in gold and an optional "See all" (Android's SectionHeader).
+/// A title's Text with its last word in [accent].
+func splitTitleText(_ title: String, base: Color, accent: Color) -> Text {
+    let parts = splitTitle(title)
+    return Text(parts.lead).foregroundStyle(base) + Text(parts.accent).foregroundStyle(accent)
+}
+
+/// The website's section heading: a gold kicker, the serif title, an optional description and a "See all" button.
 struct SectionHeader: View {
     let title: String
+    var kicker: String? = nil
+    var description: String? = nil
     var action: String? = nil
     var onAction: (() -> Void)? = nil
 
     var body: some View {
-        let parts = splitTitle(title)
+        VStack(alignment: .leading, spacing: 0) {
+            if let kicker { Overline(text: kicker).padding(.bottom, 4) }
+            titleRow
+            if let description {
+                Text(description).textStyle(Typo.bodyMedium).foregroundStyle(Scheme.onSurfaceVariant).padding(.top, 6)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.horizontal, Spacing.screen)
+    }
+
+    private var titleRow: some View {
         HStack(alignment: .center) {
-            (Text(parts.lead).foregroundStyle(Scheme.onBackground) + Text(parts.accent).foregroundStyle(Brand.gold))
+            splitTitleText(title, base: Scheme.onBackground, accent: Brand.gold)
                 .styled(Typo.sectionTitle)
                 .lineSpacing(Typo.sectionTitle.lineSpacing)
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -133,7 +152,6 @@ struct SectionHeader: View {
                 .buttonStyle(PressableStyle(shape: Capsule()))
             }
         }
-        .padding(.horizontal, Spacing.screen)
         .frame(minHeight: 40)
     }
 }
@@ -194,7 +212,12 @@ struct CardPressStyle: ButtonStyle {
     }
 }
 
-/// The deep-green hero with a faint geometric pattern, mirroring the website's page heroes (Android's HeroBox).
+/// The emerald gradient of the website's heroes, corner to corner.
+var heroGradient: LinearGradient {
+    LinearGradient(colors: [Brand.hero, Brand.heroMid, Brand.heroDeep], startPoint: .topLeading, endPoint: .bottomTrailing)
+}
+
+/// The website's emerald hero: the gradient, its faint pattern of crosses and a gold hairline at its foot.
 struct HeroBox<Content: View>: View {
     @ViewBuilder var content: () -> Content
 
@@ -202,31 +225,28 @@ struct HeroBox<Content: View>: View {
         content()
             .frame(maxWidth: .infinity, alignment: .leading)
             .background {
-                ZStack {
-                    LinearGradient(colors: [Brand.hero, Brand.heroDeep], startPoint: .topLeading, endPoint: .bottomTrailing)
-                    HeroPattern().stroke(Brand.goldSoft, lineWidth: 1.2).opacity(0.07)
+                ZStack(alignment: .bottom) {
+                    heroGradient
+                    CrossPattern().fill(Brand.goldSoft.opacity(0.08))
+                    LinearGradient(colors: [.clear, Brand.goldSoft.opacity(0.8), .clear], startPoint: .leading, endPoint: .trailing)
+                        .frame(height: 1)
                 }
                 .clipped() // the pattern's last row stays inside the band
             }
     }
 }
 
-/// Offset rows of circles, 44pt apart (Android draws them on a Canvas).
-struct HeroPattern: Shape {
+/// The website's .pattern-islamic: 10pt crosses, 30pt apart.
+struct CrossPattern: Shape {
     func path(in rect: CGRect) -> Path {
+        let step: CGFloat = 30, arm: CGFloat = 10, stroke: CGFloat = 2, inset = (arm - stroke) / 2
         var path = Path()
-        let step: CGFloat = 44
-        let radius = step / 2.6
-        var y: CGFloat = 0
-        var row = 0
-        while y < rect.height + step {
-            var x: CGFloat = row % 2 == 0 ? 0 : step / 2
-            while x < rect.width + step {
-                path.addEllipse(in: CGRect(x: x - radius, y: y - radius, width: radius * 2, height: radius * 2))
-                x += step
+        for y in stride(from: 0, to: rect.height, by: step) {
+            for x in stride(from: 0, to: rect.width, by: step) {
+                path.addRect(CGRect(x: x + inset, y: y, width: stroke, height: arm))
+                path.addRect(CGRect(x: x, y: y + inset, width: inset, height: stroke))
+                path.addRect(CGRect(x: x + inset + stroke, y: y + inset, width: inset, height: stroke))
             }
-            y += step * 0.87
-            row += 1
         }
         return path
     }
@@ -264,6 +284,7 @@ struct StatusChip: View {
             .lineLimit(1)
             .padding(.horizontal, 10).padding(.vertical, 4)
             .background(tone.colors.background, in: Capsule())
+            .overlay(Capsule().strokeBorder(tone.colors.foreground.opacity(0.15), lineWidth: 1))
     }
 }
 
@@ -350,7 +371,7 @@ struct MessageState: View {
         VStack(spacing: 0) {
             ZStack {
                 Circle().fill(Scheme.primaryContainer).frame(width: 72, height: 72)
-                icon.image.font(.system(size: 30, weight: .regular)).foregroundStyle(Scheme.onPrimaryContainer)
+                icon.image.font(.system(size: 30, weight: .regular)).foregroundStyle(Brand.gold)
             }
             .accessibilityHidden(true)
             Spacer().frame(height: 16)
