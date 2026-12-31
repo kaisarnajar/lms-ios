@@ -60,6 +60,10 @@ private struct AppContent: View {
             if let path = ProcessInfo.processInfo.environment["DQA_OPEN"], !path.isEmpty {
                 Task { try? await Task.sleep(for: .seconds(1.5)); nav.openHref(path) }
             }
+            // SIMCTL_CHILD_DQA_SCROLL=600 scrolls the open screen down by that many points.
+            if let points = ProcessInfo.processInfo.environment["DQA_SCROLL"].flatMap(Double.init) {
+                Task { try? await Task.sleep(for: .seconds(5)); scrollScreen(to: points) }
+            }
             #endif
         }
         // As the website's /auth/continue: a Google sign-in with an incomplete profile goes on to the profile form.
@@ -260,3 +264,17 @@ private struct EdgeSwipeBack: UIViewControllerRepresentable {
         }
     }
 }
+
+#if DEBUG
+/// Scrolls the tallest scroll view on screen, for screenshots without touches.
+@MainActor
+private func scrollScreen(to points: Double) {
+    func scrollViews(in view: UIView) -> [UIScrollView] {
+        (view as? UIScrollView).map { [$0] } ?? [] + view.subviews.flatMap(scrollViews)
+    }
+    let windows = UIApplication.shared.connectedScenes.compactMap { ($0 as? UIWindowScene)?.windows }.flatMap { $0 }
+    let visible = windows.flatMap(scrollViews).filter { $0.window != nil && !$0.isHidden && $0.contentSize.height > $0.bounds.height }
+    guard let target = visible.max(by: { $0.bounds.height < $1.bounds.height }) else { return }
+    target.setContentOffset(CGPoint(x: 0, y: min(points, target.contentSize.height - target.bounds.height)), animated: false)
+}
+#endif
