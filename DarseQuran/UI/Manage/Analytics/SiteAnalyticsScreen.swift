@@ -107,7 +107,7 @@ private struct AnalyticsReportView: View {
 
     private func visitorPages(_ visitor: AnalyticsVisitor) -> some View {
         DetailCard("Pages viewed by \(visitor.displayName)") {
-            TextButton("Clear visitor filter") { model.clearVisitor() }
+            TextButton("Clear visitor filter") { model.clearVisitor() }.padding(.leading, -12)
             LoadContent(state: model.visitorPages, onRetry: { model.openVisitor(visitor) }) { viewed in
                 AnalyticsTable(headers: ["Page", "Views"], rows: viewed, empty: "No page views for this visitor in the selected period.") { page in
                     AnalyticsRow(numbers: [page.views]) { PathText(path: page.path) }
