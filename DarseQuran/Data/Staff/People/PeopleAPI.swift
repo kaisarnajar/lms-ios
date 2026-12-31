@@ -1,7 +1,7 @@
 import Foundation
 
 /*
- * People: teachers, enrollments, certificates, reviews, contact inquiries and the audit log
+ * People: teachers, enrollments, certificates, reviews and contact inquiries
  * (/api/v1/admin/…). Ported from Android's data/staff/people/PeopleApi.kt.
  */
 
@@ -233,29 +233,4 @@ struct ContactInquiriesAPI: StaffService {
     func get(_ id: String) async throws -> ContactInquiryResponse { try await client.get("admin/contact-inquiries/\(id.pathEncoded)") }
     func reply(_ id: String, _ form: FormBody) async throws -> ActionResponse { try await client.form("POST", "admin/contact-inquiries/\(id.pathEncoded)/reply", form) }
     func delete(_ id: String) async throws -> ActionResponse { try await client.delete("admin/contact-inquiries/\(id.pathEncoded)") }
-}
-
-// MARK: - audit log
-
-struct AuditEntry: Model, Identifiable {
-    var id: String
-    var createdAt: String? = nil
-    @Default<SystemActor> var actor: String = "system"
-    @Default<Empty.Text> var action: String = ""
-    @Default<Empty.Text> var entity: String = ""
-    var entityId: String? = nil
-    var reason: String? = nil
-    var before: JSONValue? = nil
-    var after: JSONValue? = nil
-}
-
-struct AuditEntities: Model { @Default<Empty.List<String>> var entities: [String] = [] }
-
-struct AuditLogAPI: StaffService {
-    let client: APIClient
-
-    func list(page: Int, entity: String?, entityId: String?, actor: String?) async throws -> Paged<AuditEntry> {
-        try await client.get("admin/audit-log", query: ["page": "\(page)", "entity": entity, "entityId": entityId, "actor": actor])
-    }
-    func entities(pageSize: Int = 1) async throws -> AuditEntities { try await client.get("admin/audit-log", query: ["pageSize": "\(pageSize)"]) }
 }

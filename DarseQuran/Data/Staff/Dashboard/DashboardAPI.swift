@@ -26,7 +26,7 @@ enum DashboardLayout {
     /// The website's ADMIN_DASHBOARD_LINK_HREFS.
     static let quickLinkHrefs: Set<String> = [
         "/admin/payment-settings", "/admin/finance", "/admin/transactions",
-        "/admin/coupons/finance", "/admin/audit-log",
+        "/admin/coupons/finance",
     ]
 
     static func isQuickLink(_ link: DashboardLink) -> Bool { quickLinkHrefs.contains(link.href) }

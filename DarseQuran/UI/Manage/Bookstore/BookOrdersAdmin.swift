@@ -456,36 +456,8 @@ private struct BookOrderDetailContent: View {
                     FieldRow("Shipping", rupees(o.shippingChargeInrPaise))
                     FieldRow("Total", rupees(o.totalAmountInrPaise), strong: true)
                 }
-                DetailCard("Timeline") {
-                    BookOrderTimelineEntry(title: "Order placed", actor: nil, reason: nil, at: o.createdAt)
-                    ForEach(r.timeline) { e in
-                        BookOrderTimelineEntry(title: e.label.trimmed.isEmpty ? e.action : e.label, actor: e.actorEmail, reason: e.reason, at: e.createdAt)
-                    }
-                    if r.timeline.isEmpty {
-                        Text("No admin actions recorded for this order yet. Status changes made before the audit log was introduced are not listed.")
-                            .textStyle(Typo.bodySmall).foregroundStyle(Scheme.onSurfaceVariant)
-                    }
-                }
             }
         }
         .reloadOnReturn { model.loader.reload() }
-    }
-}
-
-private struct BookOrderTimelineEntry: View {
-    let title: String
-    let actor: String?
-    let reason: String?
-    let at: String?
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            Text(title + (actor.map { " by \($0)" } ?? "")).textStyle(Typo.bodyMedium).fontWeight(.medium).foregroundStyle(Scheme.onSurface)
-            if let reason, !reason.trimmed.isEmpty {
-                Text("Reason: \(reason)").textStyle(Typo.bodySmall).foregroundStyle(Scheme.onSurfaceVariant)
-            }
-            Text(formatDateTime(at)).textStyle(Typo.labelSmall).foregroundStyle(Scheme.onSurfaceVariant)
-        }
-        .padding(.leading, 4)
     }
 }

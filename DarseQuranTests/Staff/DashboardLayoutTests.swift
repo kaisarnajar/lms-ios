@@ -15,7 +15,7 @@ final class DashboardLayoutTests: XCTestCase {
                     DashboardLink(href: "/admin/shipping-charges", label: "Shipping charges"),
                 ]
             ),
-            DashboardGroup(title: "System Settings", links: [DashboardLink(href: "/admin/audit-log", label: "Audit log")]),
+            DashboardGroup(title: "System Settings", links: [DashboardLink(href: "/admin/payment-settings", label: "Payment settings")]),
         ]
     )
 

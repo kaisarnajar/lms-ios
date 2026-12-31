@@ -46,7 +46,7 @@ final class StaffLinksTests: XCTestCase {
     }
 
     func testEverySectionPageHasAScreen() {
-        XCTAssertEqual(24, adminHrefRoutes.count)
+        XCTAssertEqual(23, adminHrefRoutes.count)
         XCTAssertEqual(.transactions(expense: false), routeForAdminHref("/admin/transactions/"))
         XCTAssertEqual(.bookOrdersAdmin, routeForAdminHref("/admin/bookstore/orders"))
     }

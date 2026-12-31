@@ -57,8 +57,7 @@ enum EmailOutcome: Sendable { case sent, anonymous, notConfigured, failed }
 
 // MARK: - loosely typed JSON
 
-/// Any JSON value (Kotlin's JsonElement): for loosely typed fields such as a write's `result` or an audit entry's
-/// `before` / `after`.
+/// Any JSON value (Kotlin's JsonElement): for loosely typed fields such as a write's `result`.
 enum JSONValue: Codable, Sendable, Hashable {
     case null
     case bool(Bool)

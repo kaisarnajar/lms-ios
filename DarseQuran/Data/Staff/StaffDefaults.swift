@@ -20,7 +20,6 @@ enum ThisMonth: DefaultValue { static var defaultValue: String { "this_month" } 
 enum IncomeTab: DefaultValue { static var defaultValue: String { "income" } }
 enum SalesView: DefaultValue { static var defaultValue: String { "sales" } }
 enum PendingLower: DefaultValue { static var defaultValue: String { "pending" } }
-enum SystemActor: DefaultValue { static var defaultValue: String { "system" } }
 /// The library's reading levels when the server doesn't send them.
 enum LibraryLevels: DefaultValue { static var defaultValue: [String] { ["Beginner", "Intermediate", "Advanced"] } }
 enum EmptyCounts: DefaultValue { static var defaultValue: [String: Int] { [:] } }

@@ -70,8 +70,6 @@ enum ManageRoute: Hashable, Sendable {
     case inquiryAdmin(id: String)
     /// InquiryReplyScreen.
     case inquiryReply(id: String)
-    /// AuditLogScreen.
-    case auditLog
 
     // MARK: courses (CoursesGraph.kt; shared routes carry the portal)
     /// CoursesAdminListScreen. open → .courseHub(.admin), add → .courseForm()
@@ -180,7 +178,6 @@ let adminHrefRoutes: [String: ManageRoute] = [
     "/admin/certificates": .certificatesAdmin,
     "/admin/review-approvals": .reviewsAdmin,
     "/admin/contact-inquiries": .inquiriesAdmin,
-    "/admin/audit-log": .auditLog,
     "/admin/courses": .coursesAdmin,
     "/admin/announcements": .announcementsAdmin,
     "/admin/fatwa": .fatwaAdmin,
@@ -281,7 +278,6 @@ struct ManageDestination: View {
         case .inquiriesAdmin: InquiriesListScreen()
         case .inquiryAdmin(let id): InquiryDetailScreen(id: id)
         case .inquiryReply(let id): InquiryReplyScreen(id: id)
-        case .auditLog: AuditLogScreen()
         // courses
         case .coursesAdmin: CoursesAdminListScreen()
         case .courseForm(let id): CourseFormScreen(id: id)

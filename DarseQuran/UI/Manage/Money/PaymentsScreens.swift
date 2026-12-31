@@ -172,7 +172,7 @@ struct MoneySubmissionCard: View {
         }
         .textInputDialog(
             isPresented: $voiding, title: "Void this payment?", label: "Reason for voiding", confirmLabel: "Void", required: true,
-            message: "The payment record is kept for the audit log but no longer counts as income.", destructive: true
+            message: "The payment stays on record but no longer counts as income.", destructive: true
         ) { reason in
             runner.run({ try await $0.service(MoneyAPI.self).voidPayment(row.id, moneyReasonForm(reason)) }, success: "Payment voided.") { _ in onChanged() }
         }
@@ -321,7 +321,7 @@ struct MoneyIncomeCard: View {
         }
         .textInputDialog(
             isPresented: $voiding, title: "Void this payment record?", label: "Reason for voiding", confirmLabel: "Void", required: true,
-            message: "It is kept for the audit log and left out of finance.", destructive: true
+            message: "It is kept on record and left out of finance.", destructive: true
         ) { reason in
             runner?.run({ try await $0.service(MoneyAPI.self).voidRecord(row.id, moneyReasonForm(reason)) }, success: "Payment record voided.") { _ in
                 onChanged()

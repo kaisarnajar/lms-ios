@@ -127,18 +127,8 @@ struct BookOrderDetail: Model, Identifiable {
     @Default<Zero> var totalAmountInrPaise: Int = 0
 }
 
-struct BookOrderEvent: Model, Identifiable {
-    var id: String
-    @Default<Empty.Text> var action: String = ""
-    @Default<Empty.Text> var label: String = ""
-    var actorEmail: String? = nil
-    var reason: String? = nil
-    var createdAt: String? = nil
-}
-
 struct BookOrderResponse: Model {
     var order: BookOrderDetail
-    @Default<Empty.List<BookOrderEvent>> var timeline: [BookOrderEvent] = []
 }
 
 struct BookstoreAdminAPI: StaffService {

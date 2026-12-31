@@ -10,14 +10,6 @@ final class PeopleRulesTests: XCTestCase {
         XCTAssertEqual("??", teacherInitialsOf("   "))
     }
 
-    func testAuditJsonIsPrettyPrintedLikeKotlin() {
-        XCTAssertEqual("", auditJsonText(nil))
-        XCTAssertEqual("", auditJsonText(.null))
-        let value = JSONValue.object(["status": .string("PAID"), "amount": .int(500), "tags": .array([.bool(true)]), "none": .object([:])])
-        XCTAssertEqual("{\n    \"amount\": 500,\n    \"none\": {},\n    \"status\": \"PAID\",\n    \"tags\": [\n        true\n    ]\n}", auditJsonText(value))
-        XCTAssertEqual(1200, auditJsonText(.string(String(repeating: "x", count: 2000))).count)
-    }
-
     func testPaymentMethodLabels() {
         XCTAssertEqual("—", bookOrderPaymentMethodLabel(nil))
         XCTAssertEqual("UPI", bookOrderPaymentMethodLabel("UPI"))
