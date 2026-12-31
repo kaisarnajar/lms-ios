@@ -42,7 +42,7 @@ private struct BookGrid: View {
                 }
                 LazyVGrid(columns: [GridItem(.adaptive(minimum: 150), spacing: 16, alignment: .top)], spacing: 20) {
                     ForEach(Array(books.enumerated()), id: \.element.id) { index, book in
-                        BookGridTile(book: book) { onOpenBook(book.id) }
+                        BookTile(book: book) { onOpenBook(book.id) }
                             .onAppear {
                                 // Near the end: ask for the next page (not after a failed page; that waits for Retry).
                                 if state.error == nil, index >= books.count - 4 { model.loadMore() }
@@ -96,7 +96,7 @@ private struct BookContent: View {
                             .frame(width: 220)
                             .frame(maxWidth: .infinity)
                         Spacer().frame(height: 20)
-                        Text(book.title).textStyle(Typo.headlineSmall).foregroundStyle(Scheme.onSurface)
+                        Text(book.title).textStyle(Typo.headlineMedium).foregroundStyle(Scheme.onSurface)
                         Text(book.author).textStyle(Typo.bodyLarge).foregroundStyle(Scheme.onSurfaceVariant)
                         Spacer().frame(height: 10)
                         StatusChip(bookStatusLabel(book.status), tone: bookStatusTone(book.status))
@@ -105,7 +105,12 @@ private struct BookContent: View {
                             Banner(message, tone: .danger)
                         }
                         Spacer().frame(height: 16)
-                        Text(book.description).textStyle(Typo.bodyLarge).foregroundStyle(Scheme.onSurface)
+                        if !book.description.trimmed.isEmpty {
+                            AppCard {
+                                Text("About this book").textStyle(Typo.titleLarge).foregroundStyle(Scheme.onSurface).padding(.bottom, 8)
+                                Text(book.description).textStyle(Typo.bodyLarge).foregroundStyle(Scheme.onSurfaceVariant)
+                            }
+                        }
                     }
                     .padding(Spacing.screen)
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -139,15 +144,6 @@ private struct BookContent: View {
         .padding(.vertical, 12)
         .background(Scheme.surfaceContainerLowest.ignoresSafeArea(edges: .bottom))
         .shadow(color: Brand.cardShadow, radius: 8, x: 0, y: -2)
-    }
-}
-
-/// The status chip's colour on the book page.
-func bookStatusTone(_ status: String) -> Tone {
-    switch status {
-    case "AVAILABLE": .success
-    case "COMING_SOON": .info
-    default: .danger
     }
 }
 

@@ -102,7 +102,7 @@ private struct HomeContent: View {
 
         if !content.books.isEmpty {
             heading("Recommended Books", kicker: "Bookstore", action: "Shop") { nav.push(.bookstore) }
-            Strip(content.books) { book in HomeBookTile(book: book) { nav.push(.book(id: book.id)) } }
+            Strip(content.books) { book in BookTile(book: book) { nav.push(.book(id: book.id)) }.frame(width: 170) }
         }
 
         // Always here, as on the website: with no published answers yet, a question can still be asked.
@@ -358,32 +358,5 @@ struct HomeCourseTile: View {
             .padding(14)
         }
         .frame(width: 240)
-    }
-}
-
-/// A book: cover, title, author and price (Android's BookTile; the bookstore's grid uses it at full width).
-struct HomeBookTile: View {
-    let book: Book
-    var width: CGFloat? = 150
-    let onClick: () -> Void
-
-    var body: some View {
-        Button(action: onClick) {
-            VStack(alignment: .leading, spacing: 0) {
-                Color.clear
-                    .aspectRatio(0.72, contentMode: .fit)
-                    .overlay { RemoteImage(path: book.imagePath, contentDescription: book.title) }
-                    .clipShape(RoundedRectangle(cornerRadius: Radius.input, style: .continuous))
-                Spacer().frame(height: 8)
-                Text(book.title).textStyle(Typo.titleSmall).foregroundStyle(Scheme.onSurface).lineLimit(2).multilineTextAlignment(.leading)
-                Text(book.author).textStyle(Typo.bodySmall).foregroundStyle(Scheme.onSurfaceVariant).lineLimit(1)
-                Spacer().frame(height: 2)
-                PriceLine(pricePaise: book.priceInrPaise, mrpPaise: book.mrpInrPaise)
-            }
-            .frame(width: width, alignment: .leading)
-            .frame(maxWidth: width == nil ? .infinity : nil, alignment: .leading)
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
     }
 }

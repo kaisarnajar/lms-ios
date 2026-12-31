@@ -65,29 +65,36 @@ struct CartStepper: View {
     }
 }
 
-/// A book in the bookstore grid: cover, title, author, price (Android's BookTile).
-struct BookGridTile: View {
+/// The website's BookCard: the cover with the book's status on it, then title, author and price; as wide as it is given.
+struct BookTile: View {
     let book: Book
     let onClick: () -> Void
 
     var body: some View {
-        Button(action: onClick) {
+        AppCard(padding: 0, onClick: onClick) {
+            Color.clear.aspectRatio(4 / 5, contentMode: .fit)
+                .overlay { RemoteImage(path: book.imagePath, contentDescription: book.title) }
+                .clipped()
+                .overlay(alignment: .topTrailing) {
+                    StatusChip(bookStatusLabel(book.status), tone: bookStatusTone(book.status)).padding(8)
+                }
             VStack(alignment: .leading, spacing: 0) {
-                Color.clear
-                    .aspectRatio(0.72, contentMode: .fit)
-                    .overlay { RemoteImage(path: book.imagePath, contentDescription: book.title) }
-                    .clipShape(RoundedRectangle(cornerRadius: Radius.input))
-                Spacer().frame(height: 8)
-                Text(book.title).textStyle(Typo.titleSmall).foregroundStyle(Scheme.onSurface)
-                    .lineLimit(2).multilineTextAlignment(.leading)
+                Text(book.title).textStyle(Typo.titleMedium).foregroundStyle(Scheme.onSurface)
+                    .lineLimit(2, reservesSpace: true).multilineTextAlignment(.leading)
                 Text(book.author).textStyle(Typo.bodySmall).foregroundStyle(Scheme.onSurfaceVariant).lineLimit(1)
-                Spacer().frame(height: 2)
-                PriceLine(pricePaise: book.priceInrPaise, mrpPaise: book.mrpInrPaise)
+                PriceLine(pricePaise: book.priceInrPaise, mrpPaise: book.mrpInrPaise).padding(.top, 8)
             }
-            .frame(maxWidth: .infinity, alignment: .topLeading)
-            .contentShape(Rectangle())
+            .padding(12)
         }
-        .buttonStyle(.plain)
+    }
+}
+
+/// The colour of a book's status.
+func bookStatusTone(_ status: String) -> Tone {
+    switch status {
+    case "AVAILABLE": .success
+    case "COMING_SOON": .info
+    default: .danger
     }
 }
 
