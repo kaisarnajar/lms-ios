@@ -130,7 +130,7 @@ private struct BlogPostContent: View {
                 Text(plainText(excerpt)).textStyle(Typo.titleMedium).foregroundStyle(Scheme.onSurfaceVariant)
                 Spacer().frame(height: 12)
             }
-            HtmlText(html: post.body, serif: true)
+            HtmlText(html: post.body, serif: true, indoPakArabic: true)
         }
         .padding(20)
     }

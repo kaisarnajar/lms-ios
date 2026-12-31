@@ -24,17 +24,24 @@ extension EnvironmentValues {
 struct HtmlText: View {
     let html: String
     var serif: Bool = false
+    var indoPakArabic: Bool = false
     @Environment(\.openLink) private var openLink
-    @State private var rendered: AttributedString?
+    @State private var rendered: [HtmlBlock]?
 
     var body: some View {
         Group {
             if let rendered {
-                Text(rendered)
-                    .lineSpacing(serif ? 7 : 6)
-                    .tint(Scheme.primary)
-                    .foregroundStyle(Scheme.onSurface)
-                    .textSelection(.enabled)
+                VStack(spacing: 14) {
+                    ForEach(rendered.indices, id: \.self) { i in
+                        Text(rendered[i].text)
+                            .lineSpacing(serif ? 7 : 6)
+                            .multilineTextAlignment(rendered[i].arabic ? .center : .leading)
+                            .frame(maxWidth: .infinity, alignment: rendered[i].arabic ? .center : .leading)
+                    }
+                }
+                .tint(Scheme.primary)
+                .foregroundStyle(Scheme.onSurface)
+                .textSelection(.enabled)
             } else {
                 Text(plainText(html)).textStyle(serif ? Typo.serifBody : Typo.bodyLarge).foregroundStyle(Scheme.onSurface)
             }
@@ -44,14 +51,43 @@ struct HtmlText: View {
             openLink(url.absoluteString)
             return .handled
         })
-        .task(id: html) { rendered = renderHtml(html, serif: serif) }
+        .task(id: html) { rendered = renderHtmlBlocks(html, serif: serif, indoPakArabic: indoPakArabic) }
+    }
+}
+
+/// Text shown together; an Arabic paragraph stands alone, because SwiftUI's Text has one alignment for all its lines.
+struct HtmlBlock: Equatable {
+    let text: AttributedString
+    var arabic = false
+}
+
+@MainActor
+func renderHtmlBlocks(_ html: String, serif: Bool, indoPakArabic: Bool) -> [HtmlBlock]? {
+    guard let parsed = parseHtml(html, serif: serif, indoPakArabic: indoPakArabic) else { return nil }
+    var blocks: [HtmlBlock] = []
+    parsed.enumerateAttribute(.indoPakParagraph, in: NSRange(location: 0, length: parsed.length)) { arabic, range, _ in
+        let part = NSMutableAttributedString(attributedString: parsed.attributedSubstring(from: range))
+        part.trimTrailingNewlines()
+        if part.length > 0, let text = try? AttributedString(part, including: \.uiKit) { blocks.append(HtmlBlock(text: text, arabic: arabic != nil)) }
+    }
+    return blocks
+}
+
+@MainActor
+func renderHtml(_ html: String, serif: Bool) -> AttributedString? {
+    parseHtml(html, serif: serif, indoPakArabic: false).flatMap { try? AttributedString($0, including: \.uiKit) }
+}
+
+private extension NSMutableAttributedString {
+    func trimTrailingNewlines() {
+        while string.hasSuffix("\n") { deleteCharacters(in: NSRange(location: length - 1, length: 1)) }
     }
 }
 
 /// Server HTML as styled text in the app's fonts: bold and italic kept, links kept (relative ones made absolute on the
 /// academy's server, which the link router then keeps in the app), images dropped.
 @MainActor
-func renderHtml(_ html: String, serif: Bool, size: CGFloat = 16) -> AttributedString? {
+private func parseHtml(_ html: String, serif: Bool, indoPakArabic: Bool, size: CGFloat = 16) -> NSMutableAttributedString? {
     var source = html.replacingOccurrences(of: "<img[^>]*>", with: "", options: [.regularExpression, .caseInsensitive])
     source = source.replacingOccurrences(of: "href=\"/", with: "href=\"\(CurrentEnvironment.baseUrl)/")
     source = source.replacingOccurrences(of: "href='/", with: "href='\(CurrentEnvironment.baseUrl)/")
@@ -80,11 +116,11 @@ func renderHtml(_ html: String, serif: Bool, size: CGFloat = 16) -> AttributedSt
         }
         parsed.addAttribute(.font, value: UIFont(name: name, size: scaled * factor) ?? UIFont.systemFont(ofSize: scaled * factor), range: range)
     }
+    if indoPakArabic { markIndoPakArabic(parsed, size: scaled) }
     parsed.removeAttribute(.foregroundColor, range: full)
     parsed.removeAttribute(.paragraphStyle, range: full)
-    // Trailing newlines from closing paragraphs.
-    while parsed.string.hasSuffix("\n") { parsed.deleteCharacters(in: NSRange(location: parsed.length - 1, length: 1)) }
-    return try? AttributedString(parsed, including: \.uiKit)
+    parsed.trimTrailingNewlines()
+    return parsed
 }
 
 /// Plain text from HTML, for previews in cards.
