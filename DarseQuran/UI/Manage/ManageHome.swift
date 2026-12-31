@@ -42,7 +42,7 @@ private struct AdminDashboardContent: View {
         let actionRequired = DashboardLayout.actionRequired(data)
         Spacer().frame(height: 20)
         if !actionRequired.isEmpty {
-            SectionHeader(title: "Action Required")
+            SectionHeader(title: "Action Required", kicker: "Admin overview")
             Text("Items that need your immediate attention.")
                 .textStyle(Typo.bodyMedium)
                 .foregroundStyle(Scheme.onSurfaceVariant)
@@ -93,7 +93,7 @@ private struct DashboardHero: View {
     var body: some View {
         HeroBox {
             VStack(alignment: .leading, spacing: 0) {
-                Overline(text: role == Roles.developer ? "Developer panel" : "Admin panel", color: Brand.goldSoft)
+                Overline(text: role == Roles.developer ? "Developer panel" : "Admin panel", color: Brand.goldLight)
                 Spacer().frame(height: 6)
                 Text("Assalamu alaikum" + (name.map { ", " + ($0.components(separatedBy: " ").first ?? $0) } ?? ""))
                     .textStyle(Typo.headlineSmall).foregroundStyle(Brand.onHero)
@@ -116,28 +116,25 @@ func dashboardDate(now: Date = Date()) -> String {
     return f.string(from: now)
 }
 
-/// One dashboard card: the section's name, then its count, or "Manage →" for a tool page. Amber when it needs action.
+/// The website's dashboard card: small capitals over a large serif number, or "Manage" for a tool page.
 private struct SectionTile: View {
     let link: DashboardLink
     let onClick: () -> Void
 
     var body: some View {
-        let accent = link.highlight ? Brand.warning : Scheme.onSurfaceVariant
-        AppCard(padding: 14, color: link.highlight ? Brand.warningContainer : Scheme.surfaceContainerLowest, onClick: onClick) {
+        AppCard(padding: 14, onClick: onClick) {
             VStack(alignment: .leading, spacing: 0) {
-                Text(link.label).textStyle(Typo.labelLarge).foregroundStyle(accent).lineLimit(2).multilineTextAlignment(.leading)
-                Spacer(minLength: 0)
+                Text(link.label.uppercased()).textStyle(Typo.labelSmall).fontWeight(.semibold).foregroundStyle(Scheme.onSurfaceVariant)
+                    .lineLimit(2, reservesSpace: true).multilineTextAlignment(.leading)
+                    .padding(.bottom, 8)
                 if let count = link.count, !DashboardLayout.isQuickLink(link) {
-                    Text("\(count)").textStyle(Typo.headlineSmall).foregroundStyle(link.highlight ? Brand.warning : Scheme.onSurface)
+                    Text("\(count)").textStyle(Typo.headlineMedium).foregroundStyle(Scheme.onSurface)
+                    if link.highlight { StatusChip("Action needed", tone: .warning).padding(.top, 6) }
                 } else {
-                    HStack(spacing: 4) {
-                        Text("Manage").textStyle(Typo.labelLarge)
-                        Icon.forward.image.font(.system(size: 13, weight: .semibold))
-                    }
-                    .foregroundStyle(Scheme.primary)
+                    Overline(text: "Manage →")
                 }
             }
-            .frame(height: 96 - 28, alignment: .topLeading)
+            .frame(minHeight: 116 - 28, alignment: .topLeading)
         }
         .frame(maxWidth: .infinity)
         .accessibilityElement(children: .combine)
