@@ -25,13 +25,13 @@ the stub's body; keep its name and parameters.
 
 - **Theme** (`UI/Theme`): `Scheme.*` (Material colour roles, light and dark), `Brand.*` (gold, hero green, status tones,
   `cta`/`onCta`), `Typo.*` (Material type scale: `.textStyle(Typo.titleLarge)`; `Text.styled(_)` inside concatenation),
-  `Radius` (12 card, 8 input/button, 16 sheet, 6 text field), `Spacing` (20 screen, 16 card), `Icon` (Material icon →
+  `Radius` (14 card, 8 input/button, 16 sheet, 10 text field), `Spacing` (20 screen, 16 card), `Icon` (Material icon →
   SF Symbol; add a case there if you need one).
 - **Components** (`UI/Common/Components.swift`): `BackTopBar`, `TabTopBar`, `IconButton` (always pass a VoiceOver
-  label), `SectionHeader` (uppercase, last word gold), `GoldRule`, `Overline`, `AppCard` (hairline + soft shadow;
+  label), `SectionHeader` (serif, last word accented, optional gold kicker, description and action), `GoldRule`, `Overline`, `AppCard` (hairline + soft shadow;
   `onClick:` makes it a button), `HeroBox` (green gradient + pattern), `StatusChip` + `statusLabel(_:kind:)` +
   `orderStatusTone` + `courseStatusTone`, `MessageState` / `EmptyState` / `ErrorState`, `SkeletonList`,
-  `SkeletonBlock`, `LoadContent`, `ArabicText`, `PriceLine`, `PrimaryButton` (gold CTA, 52pt), `SecondaryButton`
+  `SkeletonBlock`, `LoadContent`, `ArabicText`, `PriceLine`, `PrimaryButton` (emerald, 52pt), `SecondaryButton`
   (outlined), `TextButton`, `CtaButton` (pill), `Banner`, `HairlineDivider`.
 - **Inputs** (`UI/Common/Inputs.swift`): `OutlinedField` (Material outlined text field: label, error, supporting text,
   secure, multi-line via `lines:`), `ChoicePill`, `FilterPill`, `ChipRow`, `Dropdown`, `SearchField`, `SwitchRow`,
@@ -41,7 +41,7 @@ the stub's body; keep its name and parameters.
 - **State** (`UI/Common/UiState.swift`): `Load<T>`, `Loader<T>` (LoaderViewModel), `Submitter` (SubmitViewModel),
   `PagedListModel<T>` + `PagedListBody` (PagedViewModel + PagedListBody), `.reloadOnReturn { }` (ReloadOnReturn),
   `WithModel` (builds a screen's `@Observable` model from the container once).
-- **Images and text**: `RemoteImage(path:)`, `Avatar`, `LogoPlaceholder`, `HtmlText(html:serif:)`, `plainText(_)`.
+- **Images and text**: `RemoteImage(path:)`, `Avatar`, `LogoPlaceholder`, `HtmlText(html:serif:indoPakArabic:)`, `plainText(_)`.
 - **Files and links** (`UI/Common/Files.swift`): `openWeb`, `openOutside`, `downloadAndOpen(client, path:, fileName:)`
   (QuickLook), `share([...])`, `DocumentPreview.open(url)`, `Toaster` (`toaster.show("…")`, Android's Toast/Snackbar).
 - **Formatting** (`UI/Common/Format.swift`): `rupees`, `formatInr`, `formatDate`, `formatCalendarDate`,

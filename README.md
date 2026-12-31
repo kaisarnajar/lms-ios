@@ -11,7 +11,7 @@ screen is ported is in [docs/PORTING.md](docs/PORTING.md).
 
 ## What is in the app
 
-- **Home** — greeting, verse or hadith of the day, cards for anything that needs attention (complete your profile,
+- **Home** — hero with a verse or hadith, daily wisdom, student reviews, cards for anything that needs attention (complete your profile,
   verify your e-mail, a fee that is due, a payment under review), my courses, announcements, featured courses,
   blog, fatwas and books.
 - **Courses** — my courses and the catalogue (search, paging); course page with fees and teacher; apply; the
@@ -19,12 +19,13 @@ screen is ported is in [docs/PORTING.md](docs/PORTING.md).
 - **Pay** — enrollment and monthly fees in three steps: amount (with fee-waiver coupons and month), pay (opens a
   UPI app with the amount filled in, or shows the UPI and bank details and QR code to copy or scan), confirm (UTR and
   an optional screenshot from Photos or the camera).
-- **Explore** — fatwa (categories, search, ask a question), blog (likes and comments), library, bookstore
+- **Explore** — fatwa (categories, search, ask a question), blog, library, bookstore
   (cart, checkout, orders), announcements, teachers.
 - **Account** — notifications, payments and receipts (PDF, opened in Quick Look to view, share or save), fee-waiver
   requests, reviews, book orders, edit profile and photo, change password, light/dark/system appearance, contact,
   about, delete account.
-- **Staff** — a Teach tab for teachers and an Admin (or Developer) tab for admins, with the website's admin sections.
+- **Staff** — a Teach tab for teachers and an Admin (or Developer) tab for admins, with the website's admin sections,
+  including special coupons for one student and Site analytics.
 - Sign in with e-mail and password or Google; register; forgot password; resend the verification e-mail.
 
 Where iOS differs from Android, it is only where iOS requires it: the system share sheet and Quick Look for
@@ -48,7 +49,7 @@ app registered for `upi://`; without one, as in the Simulator, the pay step show
 DarseQuran/
 ├── App/             DarseQuranApp, AppContainer
 ├── Data/            APIClient, SessionStore, Keychain, Environment, Remote/ (API + models), Repo/, Staff/
-├── Resources/       fonts (Source Serif 4, Poppins, Amiri), asset catalog
+├── Resources/       fonts (Source Serif 4, Poppins, Amiri, Indo-Pak Nastaleeq), asset catalog
 └── UI/
     ├── Theme/       colours, type, shapes, icons (light and dark)
     ├── Common/      shared components, formatting, paging, files and links
@@ -112,6 +113,7 @@ SIMCTL_CHILD_DQA_EMAIL=… SIMCTL_CHILD_DQA_PASSWORD=… xcrun simctl launch boo
 SIMCTL_CHILD_DQA_SIGN_OUT=1 xcrun simctl launch booted com.darsequran.academy.debug                         # sign out
 SIMCTL_CHILD_DQA_GALLERY=1 xcrun simctl launch booted com.darsequran.academy.debug                          # design gallery
 SIMCTL_CHILD_DQA_OPEN=/admin/finance xcrun simctl launch booted com.darsequran.academy.debug               # open a website path
+SIMCTL_CHILD_DQA_OPEN=:courses SIMCTL_CHILD_DQA_SCROLL=600 xcrun simctl launch booted com.darsequran.academy.debug  # a tab or list, scrolled down
 ```
 
 Links open the app through the custom scheme `darsequran://` with the website's paths, e.g.
