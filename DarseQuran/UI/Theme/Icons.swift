@@ -94,6 +94,9 @@ enum Icon: String {
     case review = "text.bubble"
     case pdf = "doc.richtext"
     case quote = "quote.opening"
+    case laptop = "laptopcomputer"
+    case help = "questionmark.circle"
+    case sparkles = "sparkles"
     // Home and Explore
     case badge = "person.text.rectangle"
     case mailUnread = "envelope.badge"

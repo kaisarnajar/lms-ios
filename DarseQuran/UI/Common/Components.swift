@@ -203,6 +203,68 @@ struct AppCard<Content: View>: View {
     }
 }
 
+/// A gold icon on a soft ivory tile (the website's feature and hub tiles).
+struct IconTile: View {
+    let icon: Icon
+
+    var body: some View {
+        icon.image.font(.system(size: 21)).foregroundStyle(Brand.gold)
+            .frame(width: 44, height: 44)
+            .background(Scheme.primaryContainer, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+            .accessibilityHidden(true)
+    }
+}
+
+/// The website's gold-edged pill for a section's own invitation ("Ask a question").
+struct GoldOutlineButton: View {
+    let text: String
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            Text(text).textStyle(Typo.labelLarge).foregroundStyle(Brand.gold)
+                .frame(maxWidth: .infinity, minHeight: 48)
+                .overlay(Capsule().strokeBorder(Brand.gold, lineWidth: 1.5))
+                .contentShape(Capsule())
+        }
+        .buttonStyle(PressableStyle(shape: Capsule()))
+    }
+}
+
+/// A question or topic that opens to show its text, with the website's round gold plus and minus.
+struct ExpandableRow<Content: View>: View {
+    let title: String
+    let open: Bool
+    let onToggle: () -> Void
+    @ViewBuilder var content: () -> Content
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Button { withAnimation(.easeOut(duration: 0.2)) { onToggle() } } label: {
+                HStack(spacing: 12) {
+                    Text(title).textStyle(Typo.titleMedium).foregroundStyle(Scheme.onSurface)
+                        .multilineTextAlignment(.leading)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    (open ? Icon.remove : Icon.add).image.font(.system(size: 14, weight: .semibold)).foregroundStyle(Brand.gold)
+                        .frame(width: 34, height: 34)
+                        .background(Scheme.primaryContainer, in: Circle())
+                        .overlay(Circle().strokeBorder(Brand.gold.opacity(0.4), lineWidth: 1))
+                }
+                .padding(.vertical, 14)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityValue(open ? "Expanded" : "Collapsed")
+            if open {
+                VStack(alignment: .leading, spacing: 0) { content() }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.bottom, 12)
+                    .transition(.opacity)
+            }
+        }
+    }
+}
+
 /// A card's press feedback: a faint overlay, kept inside the rounded corners.
 struct CardPressStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {

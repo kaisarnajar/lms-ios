@@ -12,6 +12,7 @@ struct HomeScreen: View {
 
 private struct HomeContent: View {
     let model: HomeModel
+    @Environment(AppContainer.self) private var app
     @Environment(Navigator.self) private var nav
 
     var body: some View {
@@ -31,12 +32,13 @@ private struct HomeContent: View {
                         SkeletonList(rows: 4)
                     }
                 }
-                .padding(.bottom, 24)
+                .padding(.bottom, 96)
             }
             .ignoresSafeArea(edges: .top)
             .refreshable { await model.refresh() }
         }
         .background(Scheme.background)
+        .overlay(alignment: .bottomTrailing) { WhatsAppButton(contact: app.config?.brand.contact).padding(16) }
         .reloadOnReturn { model.reload() }
     }
 
@@ -58,7 +60,7 @@ private struct HomeContent: View {
 
         if model.session != nil, !model.enrollments.isEmpty {
             Spacer().frame(height: 24)
-            SectionHeader(title: "My courses", action: "All") { nav.switchTab(.courses) }
+            SectionHeader(title: "My Courses", action: "All") { nav.switchTab(.courses) }
             Strip(model.enrollments) { e in
                 MyCourseCard(enrollment: e) {
                     if EnrollmentStatus.opensLearn(e.status) {
@@ -70,73 +72,61 @@ private struct HomeContent: View {
             }
         }
 
+        let visitor = model.session == nil
+        if visitor { ExcellenceSection() }
+
         if let inspiration = content.dailyInspiration {
             InspirationCard(inspiration: inspiration).padding(.horizontal, 20).padding(.top, 32)
         }
 
-        if !content.announcements.isEmpty {
-            Spacer().frame(height: 20)
-            SectionHeader(title: "Announcements", action: "All") { nav.switchTab(.explore) }
-            Strip(content.announcements) { a in AnnouncementCard(item: a) { nav.push(.announcement(id: a.id)) } }
-        }
-
         if !content.courses.isEmpty {
-            Spacer().frame(height: 12)
-            SectionHeader(title: "Featured courses", action: "Catalogue") { nav.switchTab(.courses) }
+            heading("Our Courses", kicker: "Learn with us") { nav.switchTab(.courses) }
             Strip(content.courses) { c in HomeCourseTile(course: c) { nav.push(.course(id: c.id)) } }
         }
 
+        if !content.announcements.isEmpty {
+            heading("Academy Announcements", kicker: "Stay informed") { nav.push(.announcements) }
+            Strip(content.announcements) { a in AnnouncementCard(item: a) { nav.push(.announcement(id: a.id)) } }
+        }
+
         if !content.blogPosts.isEmpty {
-            Spacer().frame(height: 12)
-            SectionHeader(title: "From the blog", action: "More") { nav.switchTab(.explore) }
+            heading("Latest Articles", kicker: "From the academy") { nav.push(.blog) }
             ForEach(content.blogPosts.prefix(3)) { post in
                 BlogPostRow(post: post) { nav.push(.blogPost(id: post.id)) }
                     .padding(.horizontal, 20).padding(.vertical, 6)
             }
         }
 
-        if !content.fatwas.isEmpty {
-            Spacer().frame(height: 18)
-            SectionHeader(title: "Recent fatwas", action: "More") { nav.switchTab(.explore) }
-            ForEach(content.fatwas.prefix(3)) { fatwa in
-                FatwaSummaryRow(fatwa: fatwa) { nav.push(.fatwaDetail(id: fatwa.id)) }
-                    .padding(.horizontal, 20).padding(.vertical, 6)
-            }
-        }
-
-        // The website's FeaturedResources: "Study Materials" from the digital library.
         if !content.libraryItems.isEmpty {
-            Spacer().frame(height: 18)
-            SectionHeader(title: "Study Materials", action: "View all") { nav.push(.library) }
-            SectionIntro(text: "Books and study materials from the academy digital library.")
+            heading("Study Materials", kicker: "Digital library") { nav.push(.library) }
             Strip(content.libraryItems) { item in LibraryCard(item: item) { nav.push(.libraryItem(id: item.id)) } }
         }
 
         if !content.books.isEmpty {
-            Spacer().frame(height: 18)
-            SectionHeader(title: "Bookstore", action: "Shop") { nav.push(.bookstore) }
+            heading("Recommended Books", kicker: "Bookstore", action: "Shop") { nav.push(.bookstore) }
             Strip(content.books) { book in HomeBookTile(book: book) { nav.push(.book(id: book.id)) } }
         }
 
-        testimonials(content.reviews)
+        // Always here, as on the website: with no published answers yet, a question can still be asked.
+        heading("Fatwa Section", kicker: "Ask the scholars", description: "Clear, trustworthy answers to your questions about Islam.") {
+            nav.push(.fatwa)
+        }
+        ForEach(content.fatwas.prefix(3)) { fatwa in
+            FatwaSummaryRow(fatwa: fatwa) { nav.push(.fatwaDetail(id: fatwa.id)) }
+                .padding(.horizontal, 20).padding(.vertical, 6)
+        }
+        GoldOutlineButton(text: "Ask a question") { nav.push(.askFatwa) }
+            .padding(.horizontal, 20).padding(.vertical, 12)
+
+        if visitor { AboutAcademySection { nav.push(.about) } }
+        TestimonialsSection(reviews: content.reviews) { nav.signedIn(.reviews) }
+        if visitor { LearningAreasSection { nav.switchTab(.courses) } }
     }
 
-    /// The website's StudentTestimonials: approved reviews, or an invitation to write the first.
-    @ViewBuilder
-    private func testimonials(_ reviews: [Review]) -> some View {
-        Spacer().frame(height: 18)
-        SectionHeader(title: "What our students say", action: "Write Review") { nav.signedIn(.reviews) }
-        SectionIntro(text: "Hear from learners across Jammu & Kashmir and beyond who study Quran, Tajweed, and Islamic sciences with us online.")
-        if reviews.isEmpty {
-            Text("Be the first to share your experience — your review may appear here after admin approval.")
-                .textStyle(Typo.bodySmall)
-                .foregroundStyle(Scheme.onSurfaceVariant)
-                .multilineTextAlignment(.center)
-                .frame(maxWidth: .infinity)
-                .padding(.horizontal, 20).padding(.vertical, 16)
-        } else {
-            Strip(reviews) { TestimonialCard(review: $0) }
-        }
+    private func heading(
+        _ title: String, kicker: String, description: String? = nil, action: String = "View all", onAction: @escaping () -> Void
+    ) -> some View {
+        SectionHeader(title: title, kicker: kicker, description: description, action: action, onAction: onAction).padding(.top, 32)
     }
 
     private func open(_ action: ActionCard) {
@@ -150,7 +140,7 @@ private struct HomeContent: View {
 }
 
 /// A sideways row of cards with the screen padding (Android's LazyRow with 20/12 content padding and 12 between).
-private struct Strip<Item: Identifiable, Card: View>: View {
+struct Strip<Item: Identifiable, Card: View>: View {
     let items: [Item]
     @ViewBuilder let card: (Item) -> Card
 
@@ -166,17 +156,6 @@ private struct Strip<Item: Identifiable, Card: View>: View {
             }
             .padding(.horizontal, 20).padding(.vertical, 12)
         }
-    }
-}
-
-private struct SectionIntro: View {
-    let text: String
-    var body: some View {
-        Text(text)
-            .textStyle(Typo.bodySmall)
-            .foregroundStyle(Scheme.onSurfaceVariant)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.horizontal, 20).padding(.top, 8)
     }
 }
 
@@ -514,41 +493,5 @@ private struct LibraryCard: View {
             .padding(14)
         }
         .frame(width: 260)
-    }
-}
-
-private struct TestimonialCard: View {
-    let review: Review
-
-    var body: some View {
-        AppCard {
-            HStack(spacing: 0) {
-                ForEach(0..<5, id: \.self) { i in
-                    (i < review.rating ? Icon.star : Icon.starOutline).image
-                        .font(.system(size: 15))
-                        .foregroundStyle(i < review.rating ? Brand.gold : Scheme.outline)
-                        .frame(width: 18, height: 18)
-                }
-            }
-            .frame(maxWidth: .infinity)
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel("\(review.rating) out of 5 stars")
-            Spacer().frame(height: 10)
-            Text("“\(review.quote)”")
-                .textStyle(Typo.bodyMedium).foregroundStyle(Scheme.onSurface)
-                .multilineTextAlignment(.center)
-                .frame(maxWidth: .infinity)
-            Spacer().frame(height: 14)
-            VStack(spacing: 0) {
-                Avatar(name: review.name, image: nil)
-                Spacer().frame(height: 8)
-                if let name = review.name { Text(name).textStyle(Typo.titleSmall).foregroundStyle(Scheme.onSurface) }
-                if let location = review.location { Text(location).textStyle(Typo.labelSmall).foregroundStyle(Scheme.onSurfaceVariant) }
-                if let course = review.course { Text(course).textStyle(Typo.labelSmall).foregroundStyle(Brand.gold) }
-            }
-            .multilineTextAlignment(.center)
-            .frame(maxWidth: .infinity)
-        }
-        .frame(width: 280)
     }
 }
